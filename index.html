@@ -631,10 +631,12 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 <div id="page-calc">
 
 <div class="calc-header">
-  <div class="calc-logo">💍</div>
-  <div>
-    <h1>תוכנית משיאים</h1>
-    <p>תכנון פיננסי לחתונות הילדים</p>
+  <div class="calc-header-brand" onclick="showLanding()" role="button" tabindex="0" onkeydown="if(event.key==='Enter')showLanding()" title="חזרה לדף הבית" style="display:flex;align-items:center;gap:16px;cursor:pointer;">
+    <div class="calc-logo">💍</div>
+    <div>
+      <h1>תוכנית משיאים</h1>
+      <p>תכנון פיננסי לחתונות הילדים</p>
+    </div>
   </div>
   <div class="calc-header-actions">
     <div class="top-btns">
@@ -798,6 +800,7 @@ function showCalc(){
 function showLanding(){
   document.getElementById('page-landing').style.display='block';
   document.getElementById('page-calc').style.display='none';
+  const cmp=document.getElementById('page-compare'); if(cmp) cmp.style.display='none';
   window.scrollTo({top:0, behavior:'instant'});
 }
 
@@ -1709,8 +1712,10 @@ function clearStorage() {
 <!-- ===== COMPARE PAGE ===== -->
 <div id="page-compare" style="display:none;">
 <div class="calc-header">
-  <div class="calc-logo">📊</div>
-  <div><h1>השוואת מסלולים</h1><p>השווה עד 3 מסלולים זה לצד זה</p></div>
+  <div class="calc-header-brand" onclick="showLanding()" role="button" tabindex="0" onkeydown="if(event.key==='Enter')showLanding()" title="חזרה לדף הבית" style="display:flex;align-items:center;gap:16px;cursor:pointer;">
+    <div class="calc-logo">📊</div>
+    <div><h1>השוואת מסלולים</h1><p>השווה עד 3 מסלולים זה לצד זה</p></div>
+  </div>
   <div class="calc-header-actions">
     <button class="btn-back" onclick="showCalcFromCompare()">← חזרה למחשבון</button>
     <button class="btn-print" onclick="window.print()">🖨️ הדפסה</button>
