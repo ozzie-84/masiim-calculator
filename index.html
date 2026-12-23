@@ -80,37 +80,49 @@ body { font-family: 'Heebo', -apple-system, sans-serif; background: #f0f2f5; col
 .landing-content { max-width: 880px; width: 100%; position: relative; z-index: 1; text-align: center; }
 .landing-logo { width: 80px; height: 80px; background: linear-gradient(135deg, #e6b84a, #f0d080); border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 24px; box-shadow: 0 8px 32px rgba(230,184,74,0.35); }
 .landing-title { font-size: 48px; font-weight: 800; color: #fff; margin-bottom: 8px; letter-spacing: -1px; }
-.landing-subtitle { font-size: 18px; color: #aab4cc; margin-bottom: 48px; font-weight: 300; }
+.landing-subtitle { font-size: 18px; color: #c4cde2; margin-bottom: 28px; font-weight: 300; }
+.landing-logo svg, .calc-logo svg { stroke: #1a1a2e; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.landing-logo svg { width: 40px; height: 40px; }
+.calc-logo svg { width: 22px; height: 22px; }
 
-.cards-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 40px; text-align: right; }
+.cards-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 28px; text-align: right; }
 .info-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 22px; backdrop-filter: blur(10px); }
-.info-card .ic-icon { font-size: 28px; margin-bottom: 10px; }
+.info-card .ic-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(230,184,74,0.14); border: 1px solid rgba(230,184,74,0.35); display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.info-card .ic-icon svg { width: 24px; height: 24px; stroke: #e6b84a; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .info-card .ic-title { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 8px; }
-.info-card .ic-text { font-size: 14.5px; color: #a8b4cc; line-height: 1.7; }
+.info-card .ic-text { font-size: 14.5px; color: #c4cde2; line-height: 1.7; }
 
-.warning-box { background: rgba(230,184,74,0.12); border: 1px solid rgba(230,184,74,0.3); border-radius: 12px; padding: 18px 22px; margin-bottom: 32px; display: flex; align-items: flex-start; gap: 12px; text-align: right; }
-.warning-box .wb-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+.warning-box { background: rgba(230,184,74,0.12); border: 1px solid rgba(230,184,74,0.3); border-radius: 12px; padding: 16px 22px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; text-align: right; }
+.warning-box .wb-icon { flex-shrink: 0; display: flex; }
+.warning-box .wb-icon svg { width: 22px; height: 22px; stroke: #e6b84a; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .warning-box .wb-text { font-size: 15px; color: #f0d080; line-height: 1.7; }
 .warning-box .wb-text strong { color: #e6b84a; }
 
-.how-section { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 28px; margin-bottom: 32px; text-align: right; }
-.how-section h3 { font-size: 17px; font-weight: 600; color: #e6b84a; margin-bottom: 18px; }
+.fold { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; margin-bottom: 10px; text-align: right; }
+.fold summary { list-style: none; cursor: pointer; padding: 16px 20px; font-size: 16px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 10px; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::after { content: ''; width: 9px; height: 9px; border-left: 2px solid #e6b84a; border-bottom: 2px solid #e6b84a; transform: rotate(-45deg); transition: transform 0.2s; margin-inline-start: auto; flex-shrink: 0; }
+.fold[open] summary::after { transform: rotate(135deg); }
+.fold summary:focus-visible { outline: 2px solid #e6b84a; outline-offset: 2px; border-radius: 14px; }
+.fold-body { padding: 0 20px 20px; }
+.fold-body p { font-size: 14.5px; color: #c4cde2; line-height: 1.75; }
+.fold-body p + p { margin-top: 8px; }
+.fold-body .masiim-details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.fold-body .fold-note { font-size: 13px; color: #8fdcbc; margin-top: 12px; }
+
 .how-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .how-step { display: flex; gap: 12px; align-items: flex-start; }
 .step-num { width: 28px; height: 28px; background: linear-gradient(135deg, #e6b84a, #f0d080); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #1a1a2e; flex-shrink: 0; }
 .step-text { font-size: 14.5px; color: #b8c2d8; line-height: 1.65; padding-top: 4px; }
 .step-text strong { color: #fff; display: block; font-size: 14.5px; margin-bottom: 2px; }
 
-.masiim-note { background: rgba(29,158,117,0.1); border: 1px solid rgba(29,158,117,0.25); border-radius: 12px; padding: 20px 24px; margin-bottom: 32px; text-align: right; }
-.masiim-note h4 { font-size: 15.5px; font-weight: 600; color: #4dd9a8; margin-bottom: 10px; }
-.masiim-note p { font-size: 14.5px; color: #8fdcbc; line-height: 1.7; }
-.masiim-note .masiim-details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .masiim-detail { background: rgba(29,158,117,0.12); border-radius: 8px; padding: 9px 14px; font-size: 13px; color: #4dd9a8; }
 .masiim-detail strong { display: block; color: #fff; font-size: 14px; }
 
 .btn-start { background: linear-gradient(135deg, #e6b84a, #f0d080); color: #1a1a2e; border: none; padding: 18px 48px; border-radius: 14px; font-size: 18px; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 0 8px 32px rgba(230,184,74,0.4); transition: all 0.2s; display: inline-flex; align-items: center; gap: 10px; }
 .btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(230,184,74,0.5); }
-.btn-start-sub { font-size: 12px; color: #667; margin-top: 12px; }
+.btn-start-sub { font-size: 13px; color: #aab4cc; margin: 12px 0 32px; }
+.btn-start-bottom { margin: 28px 0 0; }
 
 /* ===== CALC PAGE ===== */
 .calc-header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: #fff; padding: 16px 32px; display: flex; align-items: center; gap: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); position: sticky; top: 0; z-index: 100; }
@@ -124,6 +136,11 @@ body { font-family: 'Heebo', -apple-system, sans-serif; background: #f0f2f5; col
 .btn-print { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 7px 16px; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: inherit; }
 .btn-back { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 7px 16px; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: inherit; }
 .btn-back:hover, .btn-print:hover { background: rgba(255,255,255,0.22); }
+
+.calc-summary { background: #fff; border-bottom: 1px solid #e3e6ec; padding: 10px 32px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; box-shadow: 0 3px 12px rgba(0,0,0,0.06); position: sticky; top: 0; z-index: 90; }
+.calc-summary small { display: block; font-size: 12px; color: #666; margin-bottom: 2px; }
+.calc-summary strong { font-size: 18px; color: #0F6E56; }
+.calc-summary strong.warn { color: #BA7517; }
 
 .main { max-width: 1100px; margin: 0 auto; padding: 24px; }
 .card { background: #fff; border-radius: 14px; padding: 20px 24px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); border: 1px solid #e8eaed; }
@@ -255,6 +272,7 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 
   /* הסתר כותרת צמודה בהדפסה */
   .calc-header { display: none !important; }
+  .calc-summary { display: none !important; }
 
   /* גרף */
   .chart-wrap { 
@@ -317,6 +335,9 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   /* ===== עמוד ראשי ===== */
   .landing-hero { padding: 30px 16px; }
   .landing-logo { width: 60px; height: 60px; font-size: 30px; margin-bottom: 16px; }
+  .landing-logo svg { width: 30px; height: 30px; }
+  .calc-summary { position: static; grid-template-columns: 1fr 1fr; padding: 10px 14px; }
+  .calc-summary strong { font-size: 16px; }
   .landing-title { font-size: 28px; }
   .landing-subtitle { font-size: 15px; margin-bottom: 28px; }
   .cards-row { grid-template-columns: 1fr; gap: 10px; }
@@ -506,46 +527,54 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 <div class="landing-hero">
   <div class="landing-content">
 
-    <div class="landing-logo">💍</div>
+    <div class="landing-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="6"/><path d="M7.5 6.5l2-3h5l2 3L12 10z"/></svg></div>
     <h1 class="landing-title">מחשבון סימולציה לתוכנית משיאים</h1>
     <p class="landing-subtitle">תכנון פיננסי חכם לחתונות הילדים שלך</p>
 
+    <button class="btn-start" onclick="showCalc()">
+      פתח את המחשבון ←
+    </button>
+    <div class="btn-start-sub">חינם · המחשבון פועל לחלוטין בדפדפן שלך · אין שמירת נתונים בשרת</div>
+
     <div class="cards-row">
       <div class="info-card">
-        <div class="ic-icon">🏦</div>
+        <div class="ic-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></div>
         <div class="ic-title">גמח מרכזי</div>
         <div class="ic-text">רוכשים יחידות בגמח מרכזי תמורת תרומה חודשית. כל יחידה מקנה זכות להלוואה ללא ריבית לחתונה.</div>
       </div>
       <div class="info-card">
-        <div class="ic-icon">📈</div>
+        <div class="ic-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></div>
         <div class="ic-title">קופת גמל להשקעה</div>
         <div class="ic-text">במקביל, פותחים קופת גמל שצוברת תשואה לאורך שנים. הקופה מסייעת בהחזר ההלוואות לאחר החתונה.</div>
       </div>
       <div class="info-card">
-        <div class="ic-icon">🔄</div>
+        <div class="ic-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></div>
         <div class="ic-title">מינוף חכם</div>
         <div class="ic-text">הלוואות בריבית נמוכה מוזרמות לקופה ומאיצות את הצמיחה. התשואה עוזרת לכסות חלק מההחזרים.</div>
       </div>
     </div>
 
     <div class="warning-box">
-      <div class="wb-icon">⚠️</div>
+      <div class="wb-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18h.01"/></svg></div>
       <div class="wb-text">
         <strong>חשוב לדעת לגבי תוכנית משיאים:</strong>
         התוכנית של משיאים מיועדת לילדים <strong>עד גיל 16 בלבד.</strong>
       </div>
     </div>
 
-    <div class="masiim-note">
-      <h4>💡 מה היא תוכנית משיאים?</h4>
+    <details class="fold">
+      <summary>מה היא תוכנית משיאים?</summary>
+      <div class="fold-body">
       <p>תוכנית משיאים מבוססת על שילוב חכם של שני מנועי צמיחה: <strong>גמח מרכזי</strong> המעניק הלוואות ללא ריבית לחתונה, ו<strong>קופת גמל להשקעה</strong> שצוברת תשואה לאורך שנים. ההפקדה החודשית לקופה נעצרת עם קבלת ההלוואה הראשונה, ומאותו רגע הקופה הצבורה משמשת לסיוע חלקי בפרעון ההלוואות – כך שהעומס החודשי על המשפחה יורד משמעותית לאורך כל שנות ההחזר.</p>
-      <p style="margin-top:8px;">המחשבון מתאים גם למי שרוצה לבצע את השיטה <strong>באופן עצמאי</strong> עם כל גמח או הלוואה ממקור אחר.</p>
-    </div>
+      <p>המחשבון מתאים גם למי שרוצה לבצע את השיטה <strong>באופן עצמאי</strong> עם כל גמח או הלוואה ממקור אחר.</p>
+      </div>
+    </details>
 
-    <div class="masiim-note" style="margin-bottom:32px;">
-      <h4>🚀 אפשרות להגדלת החיסכון – הלוואת מינוף</h4>
+    <details class="fold">
+      <summary>הלוואת בוסט – אפשרות להגדלת החיסכון</summary>
+      <div class="fold-body">
       <p>תוכנית משיאים מציעה אפשרות להגדיל את קופת הגמל באמצעות <strong>הלוואת בוסט חיצונית</strong> – כספים נוספים שנכנסים לקופה ועובדים עבורך ומייצרים תשואה. זוהי תוספת אופציונלית שמאיצה את צמיחת הקופה, אך אינה עיקר התוכנית.</p>
-      <div class="masiim-details" style="margin-top:10px;">
+      <div class="masiim-details">
         <div class="masiim-detail"><strong>סה"כ 80,000 ₪</strong>4 פעימות × 20,000 ₪</div>
         <div class="masiim-detail"><strong>פעימה ראשונה</strong>כחצי שנה מתחילת ההפקדות</div>
         <div class="masiim-detail"><strong>פעימה נוספת</strong>כל 12 חודש</div>
@@ -553,11 +582,13 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
         <div class="masiim-detail"><strong>282 ₪/חודש</strong>לכל פעימה (לפי שפיצר)</div>
         <div class="masiim-detail"><strong>מקסימום 2 פעימות</strong>פעילות במקביל בכל עת</div>
       </div>
-      <p style="margin-top:10px;font-size:12px;color:#6ecfb4;">ניתן גם להשתמש בהלוואה ממקור אחר – פנסיה, בנק, וכו' – ולהזין את תנאיה במחשבון.</p>
-    </div>
+      <p class="fold-note">ניתן גם להשתמש בהלוואה ממקור אחר – פנסיה, בנק, וכו' – ולהזין את תנאיה במחשבון.</p>
+      </div>
+    </details>
 
-    <div class="how-section">
-      <h3>📋 איך ממלאים את המחשבון?</h3>
+    <details class="fold">
+      <summary>איך ממלאים את המחשבון?</summary>
+      <div class="fold-body">
       <div class="how-steps">
         <div class="how-step">
           <div class="step-num">1</div>
@@ -584,12 +615,14 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
           <div class="step-text"><strong>קרא את התוצאות</strong>הגרף, הטבלה, ומטריקות המפתח יראו לך את העומס החודשי, יתרת הקופה, וסה"כ עלות אמיתית.</div>
         </div>
       </div>
-    </div>
+      </div>
+    </details>
 
-    <button class="btn-start" onclick="showCalc()">
-      פתח את המחשבון ←
-    </button>
-    <div class="btn-start-sub" style="color:#667;margin-top:12px;font-size:12px;">המחשבון פועל לחלוטין בדפדפן שלך · אין שמירת נתונים בשרת</div>
+    <div class="btn-start-bottom">
+      <button class="btn-start" onclick="showCalc()">
+        פתח את המחשבון ←
+      </button>
+    </div>
 
     <div style="margin-top:36px;padding:24px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;text-align:right;">
       <p style="font-size:13.5px;color:#98a4c0;line-height:1.8;margin-bottom:16px;">
@@ -632,7 +665,7 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 
 <div class="calc-header">
   <div class="calc-header-brand" onclick="showLanding()" role="button" tabindex="0" onkeydown="if(event.key==='Enter')showLanding()" title="חזרה לדף הבית" style="display:flex;align-items:center;gap:16px;cursor:pointer;">
-    <div class="calc-logo">💍</div>
+    <div class="calc-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="6"/><path d="M7.5 6.5l2-3h5l2 3L12 10z"/></svg></div>
     <div>
       <h1>תוכנית משיאים</h1>
       <p>תכנון פיננסי לחתונות הילדים</p>
@@ -646,6 +679,13 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
     </div>
     <button class="btn-compare" onclick="showCompare()">📊 השווה מול השקעה בשוק / גמח בלבד</button>
   </div>
+</div>
+
+<div class="calc-summary" id="calcSummary" aria-live="polite">
+  <div><small>הפקדה חודשית</small><strong id="sumMonthly">—</strong></div>
+  <div><small>שיא עומס חודשי</small><strong class="warn" id="sumPeak">—</strong></div>
+  <div><small id="sumFirstLabel">קופה בהלוואה הראשונה</small><strong id="sumFirst">—</strong></div>
+  <div><small>יתרה אחרי כל ההחזרים</small><strong id="sumFinal">—</strong></div>
 </div>
 
 <div class="main">
@@ -787,6 +827,7 @@ function showCalc(){
   document.getElementById('page-landing').style.display='none';
   document.getElementById('page-calc').style.display='block';
   window.scrollTo({top:0, behavior:'instant'});
+  fixSummaryTop();
   if(!childCount){
     const loaded = loadFromStorage();
     if(!loaded){
@@ -797,6 +838,22 @@ function showCalc(){
     calc();
   }
 }
+// שורת הסיכום נדבקת מתחת לכותרת הצמודה (בדסקטופ בלבד; במובייל היא רגילה)
+function fixSummaryTop(){
+  const h=document.querySelector('#page-calc .calc-header'),s=document.getElementById('calcSummary');
+  if(h&&s)s.style.top=window.innerWidth>700?h.offsetHeight+'px':'';
+}
+window.addEventListener('resize',fixSummaryTop);
+
+function setCalcSummary(v){
+  const set=(id,t)=>{const el=document.getElementById(id);if(el)el.textContent=t;};
+  set('sumMonthly',v?fmt(v.monthly)+' ₪':'—');
+  set('sumPeak',v?fmt(v.peak)+' ₪':'—');
+  set('sumFirst',v?fmt(v.first)+' ₪':'—');
+  set('sumFinal',v?fmt(v.final)+' ₪':'—');
+  set('sumFirstLabel',v?'קופה בהלוואה הראשונה ('+v.firstYear+')':'קופה בהלוואה הראשונה');
+}
+
 function showLanding(){
   document.getElementById('page-landing').style.display='block';
   document.getElementById('page-calc').style.display='none';
@@ -922,6 +979,7 @@ function calc(){
     const m=document.getElementById('metrics');if(m)m.innerHTML='<div style="color:#aaa;font-size:14px;padding:20px;text-align:center;">הוסף ילדים כדי לראות תוצאות</div>';
     ['phaseBody','netSummary','fundFlow','boostChips'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='';});
     const ti=document.getElementById('totalIn');if(ti)ti.textContent='—';
+    setCalcSummary(null);
     if(chartInstance){chartInstance.destroy();chartInstance=null;}return;
   }
 
@@ -967,6 +1025,8 @@ function calc(){
   const ti=document.getElementById('totalIn');if(ti)ti.textContent=fmt(totalDeposited)+' ₪';
 
   const balFirst=(balByYear.find(b=>b.year===firstLoanYear)||{}).bal||0,lastC=[...children].sort((a,b2)=>b2.year-a.year)[0],endYear=lastC?lastC.year+Math.ceil(lastC.ep/12):sYear+20,finalBal=(balByYear.find(b=>b.year>=endYear)||{}).bal||0,peakBals=balByYear.filter(b=>b.year>=firstLoanYear&&b.year<=endYear).map(b=>b.bal),minBal=peakBals.length?Math.min(...peakBals):0;
+
+  setCalcSummary({monthly,peak:maxPocket,first:balFirst,final:finalBal,firstYear:firstLoanYear});
 
   const met=document.getElementById('metrics');
   if(met)met.innerHTML='<div class="metric '+(balFirst>100000?'good':balFirst>0?'warn':'bad')+'"><div class="m-label">קופה בהלוואה הראשונה ('+firstLoanYear+')</div><div class="m-val">'+fmt(balFirst/1000)+'K ₪</div></div><div class="metric '+(minBal>30000?'good':minBal>0?'warn':'bad')+'"><div class="m-label">מינימום בשיא עומס</div><div class="m-val">'+fmt(minBal/1000)+'K ₪</div></div><div class="metric '+(finalBal>100000?'good':finalBal>0?'warn':'bad')+'"><div class="m-label">יתרה אחרי כל ההחזרים</div><div class="m-val">'+fmt(finalBal/1000)+'K ₪</div><div class="m-sub">נכס שנשאר לך</div></div><div class="metric warn"><div class="m-label">שיא עומס חודשי</div><div class="m-val">'+fmt(maxPocket)+' ₪</div><div class="m-sub">כולל בוסט + החזר</div></div>'+(totalTaxPaid>0?'<div class="metric" style="border-top:3px solid #BA7517;background:#fff8ec;"><div class="m-label">🏛️ מס משוער על משיכות מהקופה</div><div class="m-val" style="color:#BA7517;">'+fmt(totalTaxPaid)+' ₪</div><div class="m-sub">16% מס אפקטיבי על רווחי הקופה (25% על הרווח הריאלי בניכוי אינפלציה)</div></div>':'');
