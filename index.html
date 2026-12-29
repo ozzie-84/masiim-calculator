@@ -153,12 +153,18 @@ html[data-theme="dark"] .btn-theme .ic-moon { display: none; }
 .card-title { font-size: 12px; font-weight: 600; color: #667; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
 .card-title::before { content: ''; width: 3px; height: 16px; background: #e6b84a; border-radius: 2px; display: block; }
 .slider-card { background: linear-gradient(135deg, #f0faf6, #e8f5f0); border: 1.5px solid #1D9E75; border-radius: 14px; padding: 20px 24px; margin-bottom: 16px; }
+.base-card { background: linear-gradient(135deg,#fffbef,#fcf1d3); border: 1.5px solid #e6b84a; border-radius: 14px; padding: 20px 24px; margin-bottom: 16px; box-shadow: 0 4px 18px rgba(230,184,74,0.20); }
+.base-card .card-title { color: #7a5b00; font-weight: 800; font-size: 13px; }
+.base-sub { font-size: 12.5px; color: #8a6d1a; margin: 6px 0 14px; line-height: 1.6; }
 .slider-card .card-title { color: #0F6E56; }
 .slider-card .card-title::before { background: #1D9E75; }
 .slider-field { margin-bottom: 16px; }
 .slider-field:last-child { margin-bottom: 0; }
 .slider-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .slider-label { font-size: 14px; font-weight: 500; color: #333; }
+.slider-val .sv-in { width: 5.2em; border: 0; background: transparent; font: inherit; color: inherit; text-align: center; padding: 0; margin: 0; -moz-appearance: textfield; }
+.slider-val .sv-in:focus { outline: none; }
+.slider-val:focus-within { box-shadow: 0 0 0 3px rgba(29,158,117,0.2); border-color: #1D9E75; }
 .slider-val { font-size: 18px; font-weight: 700; color: #1D9E75; background: #fff; padding: 3px 14px; border-radius: 8px; border: 1px solid #b0ddd0; }
 input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: pointer; }
 .slider-hint { font-size: 11px; color: #999; margin-top: 5px; }
@@ -279,8 +285,6 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 .stepper .s { flex: 1; text-align: center; font-size: 12.5px; font-weight: 600; color: #7a8399; padding-top: 9px; border-top: 4px solid #d5d9e2; cursor: pointer; line-height: 1.35; font-family: inherit; background: none; border-left: 0; border-right: 0; border-bottom: 0; }
 .stepper .s.done { border-top-color: #1D9E75; color: #0F6E56; }
 .stepper .s.cur { border-top-color: #e6b84a; color: #1a1a2e; }
-.wiz-mode { font-family: inherit; font-size: 12.5px; font-weight: 600; color: #4f46e5; background: #f0f0ff; border: 1px solid #c9c9f5; border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
-.wiz-mode:hover { background: #e4e4ff; }
 .step { margin-bottom: 12px; }
 .step-h { display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: #fff; border: 1px solid #e8eaed; border-radius: 14px; cursor: pointer; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
 .step-h:hover { border-color: #e6b84a; }
@@ -294,7 +298,8 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 .step.done .step-t em { color: #0F6E56; }
 .step-opt { font-size: 11px; background: #f0f0ff; color: #4f46e5; padding: 2px 8px; border-radius: 10px; margin-right: 6px; font-weight: 600; vertical-align: middle; }
 .step-edit { font-size: 12px; color: #4f46e5; font-weight: 600; flex-shrink: 0; }
-.step.cur .step-edit { display: none; }
+.step.cur .step-edit { font-size: 0; }
+.step.cur .step-edit::after { content: 'סגירה ▴'; font-size: 12px; color: #667; }
 .step-body { display: none; padding-top: 12px; }
 .step.cur .step-body { display: block; }
 .step-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px; }
@@ -304,11 +309,6 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 .step-back:hover { color: #1a1a2e; }
 .step-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .step-actions button { font-family: inherit; font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 9px; border: 1.5px solid #1a1a2e; background: #fff; color: #1a1a2e; cursor: pointer; }
-#page-calc[data-wiz="all"] .wiz-top .stepper,
-#page-calc[data-wiz="all"] .step-h,
-#page-calc[data-wiz="all"] .step-nav { display: none; }
-#page-calc[data-wiz="all"] .wiz-top { justify-content: flex-end; }
-#page-calc[data-wiz="all"] .step-body { display: block; padding-top: 0; }
 @media (max-width: 700px) {
   .wiz-top { flex-direction: column; align-items: stretch; gap: 8px; }
   .stepper .s { font-size: 11.5px; }
@@ -323,7 +323,7 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   .calc-header-actions,.btn-add,.btn-remove,.slider-card input[type=range],.btn-settings,.btn-auto,.whenbar { display:none!important; }
   .wiz-top,.step-h,.step-nav { display:none!important; }
   .step-body { display:block!important; padding-top:0!important; }
-  .card,.slider-card { box-shadow:none; break-inside:avoid; border:1px solid #ddd; margin-bottom:10px; padding:12px 16px; }
+  .card,.slider-card,.base-card { box-shadow:none; break-inside:avoid; border:1px solid #ddd; margin-bottom:10px; padding:12px 16px; }
   body { background:#fff; font-size:12px; }
   .main { padding:10px; }
   .calc-header { padding:10px 16px; }
@@ -436,7 +436,7 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 
   /* ===== מחשבון – כללי ===== */
   .main { padding: 12px; }
-  .card, .slider-card { padding: 14px 14px; margin-bottom: 12px; border-radius: 10px; }
+  .card, .slider-card, .base-card { padding: 14px 14px; margin-bottom: 12px; border-radius: 10px; }
   .card-title { font-size: 11px; margin-bottom: 12px; }
 
   /* ===== סליידרים ===== */
@@ -617,6 +617,9 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   html[data-theme="dark"] .card,
   html[data-theme="dark"] .metric { background: #1a2133; border-color: #2d3650; box-shadow: 0 2px 12px rgba(0,0,0,0.35); }
   html[data-theme="dark"] .slider-card { background: linear-gradient(135deg, rgba(29,158,117,0.18), rgba(29,158,117,0.08)); border-color: #1D9E75; }
+  html[data-theme="dark"] .base-card { background: linear-gradient(135deg, rgba(230,184,74,0.16), rgba(230,184,74,0.06)); border-color: #e6b84a; }
+  html[data-theme="dark"] .base-card .card-title { color: #e6b84a; }
+  html[data-theme="dark"] .base-sub { color: #cdb06a; }
   html[data-theme="dark"] .slider-card .card-title { color: #4dd9a8; }
   html[data-theme="dark"] .calc-summary { background: #1a2133; border-bottom-color: #2d3650; box-shadow: 0 3px 12px rgba(0,0,0,0.4); }
   html[data-theme="dark"] .calc-summary small { color: #9aa6c0; }
@@ -726,7 +729,6 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   html[data-theme="dark"] .stepper .s { border-top-color: #2d3650; color: #8793b0; }
   html[data-theme="dark"] .stepper .s.done { border-top-color: #1D9E75; color: #4dd9a8; }
   html[data-theme="dark"] .stepper .s.cur { border-top-color: #e6b84a; color: #e6e9f2; }
-  html[data-theme="dark"] .wiz-mode { background: rgba(99,102,241,0.18); border-color: #4b4fa8; color: #a5b4fc; }
   html[data-theme="dark"] .step-back { color: #9aa6c0; }
   html[data-theme="dark"] .step-back:hover { color: #e6e9f2; }
   html[data-theme="dark"] .step-actions button { background: #1e2639; border-color: #4a5578; color: #e6e9f2; }
@@ -953,11 +955,10 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
 
 <div class="wiz-top">
   <div class="stepper" id="stepper"></div>
-  <button class="wiz-mode" id="wizModeBtn" onclick="toggleWizMode()">הצג הכל בעמוד אחד</button>
 </div>
 
 <section class="step" id="step1" data-step="1">
-  <div class="step-h" onclick="goStep(1)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')goStep(1)">
+  <div class="step-h" onclick="toggleStep(1)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')toggleStep(1)">
     <div class="step-num">1</div>
     <div class="step-t"><b>הילדים והגמח</b><em id="stepSum1"></em></div>
     <span class="step-edit">עריכה</span>
@@ -985,53 +986,18 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
 </section>
 
 <section class="step" id="step2" data-step="2">
-  <div class="step-h" onclick="goStep(2)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')goStep(2)">
+  <div class="step-h" onclick="toggleStep(2)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')toggleStep(2)">
     <div class="step-num">2</div>
     <div class="step-t"><b>הקופה וההשקעה</b><em id="stepSum2"></em></div>
     <span class="step-edit">עריכה</span>
   </div>
   <div class="step-body">
-<div class="slider-card">
-  <p class="card-title">הגדרות מרכזיות – שנה כאן</p>
-  <div class="slider-field">
-    <div class="slider-top">
-      <span class="slider-label">הפקדה חודשית לקופה (עד ההלוואה הראשונה)</span>
-      <span class="slider-val" id="monthlyVal">1,200 ₪</span>
-    </div>
-    <input type="range" id="monthly" min="200" max="5000" step="100" value="1200" oninput="document.getElementById('monthlyVal').textContent=(+this.value).toLocaleString('he-IL')+' ₪';calc()">
-    <div class="slider-hint">נעצרת אוטומטית בשנת ההלוואה הראשונה</div>
-  </div>
-  <p class="pay-title">איך משלמים את ההחזר אחרי החתונות?</p>
-  <div class="pay-modes">
-    <button type="button" class="pay-mode on" id="pmChild" onclick="setPayMode('child')"><b><i></i>משיכה קבועה לכל ילד</b><p>הקופה משלמת סכום קבוע על כל הלוואה, ואתה משלם את היתרה והתרומה. התשלום שלך משתנה לאורך הזמן.</p></button>
-    <button type="button" class="pay-mode" id="pmFixed" onclick="setPayMode('fixed')"><b><i></i>תשלום חודשי קבוע מהכיס</b><p>אתה קובע סכום אחד לחודש. הוא כולל את התרומה לגמח כל עוד היא קיימת, והקופה משלימה את השאר.</p></button>
-  </div>
-  <div class="slider-field" id="optChild">
-    <div class="slider-top">
-      <span class="slider-label">משיכה חודשית מהקופה לכל ילד (אחרי קבלת הלוואה)</span>
-      <span class="slider-val" id="fundDrawVal">1,000 ₪</span>
-    </div>
-    <input type="range" id="fundDraw" min="200" max="3000" step="100" value="1000" oninput="document.getElementById('fundDrawVal').textContent=(+this.value).toLocaleString('he-IL')+' ₪';updateFundDrawNote();calc()">
-    <div id="fundDrawNote" style="font-size:12px;color:#BA7517;margin-top:5px;background:#fff8ec;border-radius:6px;padding:5px 10px;display:inline-block;"></div>
-    <div class="slider-hint" id="fundDrawHint">זהו סכום נטו שמגיע לפרעון · הקופה תמשוך יותר בגלל מס</div>
-  </div>
-  <div class="slider-field" id="optFixed" style="display:none;">
-    <div class="pay-explain">ℹ️ התשלום הקבוע כולל את התרומה. כשהתרומה נגמרת, אותו סכום ממשיך ללכת להחזר ההלוואות, והקופה צריכה לממן פחות. הבוסט וההלוואות הנוספות אינם חלק מהתשלום הקבוע.</div>
-    <div class="slider-top">
-      <span class="slider-label">תשלום חודשי קבוע מהכיס (מהחתונה הראשונה)</span>
-      <span class="slider-val" id="fixedPayVal">0 ₪</span>
-    </div>
-    <input type="range" id="fixedPay" min="0" max="6000" step="10" value="0" oninput="document.getElementById('fixedPayVal').textContent=(+this.value).toLocaleString('he-IL')+' ₪';calc()">
-    <button type="button" class="btn-auto" onclick="autoFixedPay()">⚡ חשב לי אוטומטית את התשלום הנמוך ביותר שהקופה מכסה</button>
-  </div>
-  <div class="fund-alert" id="fundAlert"></div>
-</div>
-
-<div class="card">
+<div class="card base-card">
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
     <p class="card-title" style="margin-bottom:0;">הגדרות בסיס</p>
     <button type="button" class="btn-settings" id="btnSettings" onclick="toggleSettings()" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>הגדרות חישוב</button>
   </div>
+  <div class="base-sub">התחל כאן: כמה כבר יש בקופה, איזו תשואה לצפות ואיזה מס לנכות. אחר כך בוחרים כמה להפקיד וכיצד למשוך.</div>
   <div class="settings-panel" id="calcSettings" style="display:none;">
     <h4>תשואה</h4>
     <div>ברירת המחדל היא 7% בשנה. זו הנחה ולא הבטחה, והיא נקבעת בשדה "תשואה שנתית" שמתחת.</div>
@@ -1044,7 +1010,6 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
     <button type="button" class="btn-reset" onclick="resetCalcSettings()">החזר לברירות המחדל (7% אפקטיבי, מס 16%)</button>
   </div>
   <div class="grid4">
-    <div class="field"><label>שם המשפחה</label><input type="text" id="familyName" placeholder="משפחת כהן" oninput="calc()"><div class="unit">לדוח</div></div>
     <div class="field"><label>סכום פתיחה לקופה</label><input type="number" id="opening" value="0" step="5000" min="0" oninput="calc()"><div class="unit">₪ (0 אם אין סכום פתיחה)</div></div>
     <div class="field"><label>תשואה שנתית</label><input type="number" id="rate" value="7" step="0.5" min="1" max="20" oninput="calc()"><div class="unit">% ברוטו (לפני מס)</div></div>
     <div class="field">
@@ -1060,7 +1025,45 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
       <div style="font-size:11px;color:#aaa;margin-top:3px;">כבה את המס אם אתה עצמאי עם קרן השתלמות פטורה, או אם יש לך הפסדי הון לקיזוז</div>
     </div>
     <div class="field"><label>שנת התחלה</label><input type="number" id="startYear" value="2026" step="1" min="2020" max="2040" oninput="calc()"><div class="unit">שנה נוכחית</div></div>
+
+    <div class="field"><label>שם המשפחה</label><input type="text" id="familyName" placeholder="משפחת כהן" oninput="calc()"><div class="unit">לדוח המודפס (לא חובה)</div></div>
   </div>
+</div>
+
+<div class="slider-card">
+  <p class="card-title">הגדרות מרכזיות – שנה כאן</p>
+  <div class="slider-field">
+    <div class="slider-top">
+      <span class="slider-label">הפקדה חודשית לקופה (עד ההלוואה הראשונה)</span>
+      <span class="slider-val"><input type="number" id="monthlyVal" class="sv-in" value="1200" min="0" step="100" inputmode="numeric" aria-label="הזנת סכום מדויק" oninput="svFromNum('monthly','monthlyVal')"> ₪</span>
+    </div>
+    <input type="range" id="monthly" min="200" max="5000" step="1" value="1200" oninput="svFromSlider('monthly','monthlyVal',100)">
+    <div class="slider-hint">נעצרת אוטומטית בשנת ההלוואה הראשונה</div>
+  </div>
+  <p class="pay-title">איך משלמים את ההחזר אחרי החתונות?</p>
+  <div class="pay-modes">
+    <button type="button" class="pay-mode on" id="pmChild" onclick="setPayMode('child')"><b><i></i>משיכה קבועה לכל ילד</b><p>הקופה משלמת סכום קבוע על כל הלוואה, ואתה משלם את היתרה והתרומה. התשלום שלך משתנה לאורך הזמן.</p></button>
+    <button type="button" class="pay-mode" id="pmFixed" onclick="setPayMode('fixed')"><b><i></i>תשלום חודשי קבוע מהכיס</b><p>אתה קובע סכום אחד לחודש. הוא כולל את התרומה לגמח כל עוד היא קיימת, והקופה משלימה את השאר.</p></button>
+  </div>
+  <div class="slider-field" id="optChild">
+    <div class="slider-top">
+      <span class="slider-label">משיכה חודשית מהקופה לכל ילד (אחרי קבלת הלוואה)</span>
+      <span class="slider-val"><input type="number" id="fundDrawVal" class="sv-in" value="1000" min="0" step="100" inputmode="numeric" aria-label="הזנת סכום מדויק" oninput="svFromNum('fundDraw','fundDrawVal')"> ₪</span>
+    </div>
+    <input type="range" id="fundDraw" min="200" max="3000" step="1" value="1000" oninput="svFromSlider('fundDraw','fundDrawVal',100)">
+    <div id="fundDrawNote" style="font-size:12px;color:#BA7517;margin-top:5px;background:#fff8ec;border-radius:6px;padding:5px 10px;display:inline-block;"></div>
+    <div class="slider-hint" id="fundDrawHint">זהו סכום נטו שמגיע לפרעון · הקופה תמשוך יותר בגלל מס</div>
+  </div>
+  <div class="slider-field" id="optFixed" style="display:none;">
+    <div class="pay-explain">ℹ️ התשלום הקבוע כולל את התרומה. כשהתרומה נגמרת, אותו סכום ממשיך ללכת להחזר ההלוואות, והקופה צריכה לממן פחות. הבוסט וההלוואות הנוספות אינם חלק מהתשלום הקבוע.</div>
+    <div class="slider-top">
+      <span class="slider-label">תשלום חודשי קבוע מהכיס (מהחתונה הראשונה)</span>
+      <span class="slider-val"><input type="number" id="fixedPayVal" class="sv-in" value="0" min="0" step="10" inputmode="numeric" aria-label="הזנת סכום מדויק" oninput="svFromNum('fixedPay','fixedPayVal')"> ₪</span>
+    </div>
+    <input type="range" id="fixedPay" min="0" max="6000" step="1" value="0" oninput="svFromSlider('fixedPay','fixedPayVal',10)">
+    <button type="button" class="btn-auto" onclick="autoFixedPay()">⚡ חשב לי אוטומטית את התשלום הנמוך ביותר שהקופה מכסה</button>
+  </div>
+  <div class="fund-alert" id="fundAlert"></div>
 </div>
 
     <div class="step-nav"><button class="step-back" onclick="goStep(1)">→ חזרה</button><button class="step-next" onclick="nextStep(2)">המשך להלוואות ←</button></div>
@@ -1068,7 +1071,7 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
 </section>
 
 <section class="step" id="step3" data-step="3">
-  <div class="step-h" onclick="goStep(3)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')goStep(3)">
+  <div class="step-h" onclick="toggleStep(3)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')toggleStep(3)">
     <div class="step-num">3</div>
     <div class="step-t"><b>הלוואות נוספות <span class="step-opt">אופציונלי</span></b><em id="stepSum3"></em></div>
     <span class="step-edit">עריכה</span>
@@ -1110,7 +1113,7 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
 </section>
 
 <section class="step" id="step4" data-step="4">
-  <div class="step-h" onclick="goStep(4)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')goStep(4)">
+  <div class="step-h" onclick="toggleStep(4)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')toggleStep(4)">
     <div class="step-num">4</div>
     <div class="step-t"><b>התוצאות והדוח</b><em id="stepSum4">הסיכום המלא, הטבלאות, הגרף והדפסה</em></div>
     <span class="step-edit">עריכה</span>
@@ -1204,7 +1207,7 @@ function applyPayUI(){
   document.getElementById('pmFixed').classList.toggle('on',f);
   document.getElementById('optChild').style.display=f?'none':'';
   document.getElementById('optFixed').style.display=f?'':'none';
-  const v=document.getElementById('fixedPay');document.getElementById('fixedPayVal').textContent=(+v.value).toLocaleString('he-IL')+' ₪';
+  svSet('fixedPayVal',document.getElementById('fixedPay').value);
 }
 
 function setWhenMode(m){
@@ -1255,15 +1258,12 @@ function showCalc(){
 function applyModesUI(){applyWhenUI();applyPayUI();syncSettingsUI();}
 // ===== מחשבון בשלבים (הצגה והסתרה בלבד; החישוב לא משתנה) =====
 const WIZ_NAMES=['הילדים והגמח','הקופה וההשקעה','הלוואות נוספות','התוצאות והדוח'];
-let wizStep=1,wizDone=new Set(),wizMode='steps';
+let wizStep=1,wizDone=new Set();
 function wizInit(loaded){
-  let pref=null;try{pref=localStorage.getItem('masiim_wiz');}catch(e){}
-  wizMode=(pref==='all'||pref==='steps')?pref:(loaded?'all':'steps');
   wizStep=1;wizDone=new Set();wizRender();
 }
 function wizRender(){
   const pg=document.getElementById('page-calc');if(!pg)return;
-  pg.setAttribute('data-wiz',wizMode);
   for(let i=1;i<=4;i++){
     const s=document.getElementById('step'+i);if(!s)continue;
     s.classList.toggle('cur',i===wizStep);
@@ -1271,7 +1271,6 @@ function wizRender(){
   }
   const st=document.getElementById('stepper');
   if(st){st.innerHTML='';WIZ_NAMES.forEach((n,k)=>{const i=k+1;const b=document.createElement('button');b.type='button';b.className='s'+(wizDone.has(i)&&i!==wizStep?' done':'')+(i===wizStep?' cur':'');b.textContent=(wizDone.has(i)&&i!==wizStep?'✓ ':'')+n;b.onclick=()=>goStep(i);st.appendChild(b);});}
-  const mb=document.getElementById('wizModeBtn');if(mb)mb.textContent=wizMode==='all'?'חזרה למצב שלבים':'הצג הכל בעמוד אחד';
   updateStepSummaries();
 }
 function scrollToStep(i){
@@ -1281,12 +1280,26 @@ function scrollToStep(i){
   window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-off,behavior:'smooth'});
 }
 function goStep(i){wizStep=i;wizRender();if(i===4)calc();scrollToStep(i);}
-function nextStep(i){wizDone.add(i);goStep(Math.min(i+1,4));}
-function toggleWizMode(){
-  wizMode=wizMode==='all'?'steps':'all';
-  try{localStorage.setItem('masiim_wiz',wizMode);}catch(e){}
-  wizRender();calc();
+// שדה מספר מדויק לצד כל סליידר: הסליידר מצמיד לקפיצה בגרירה, והמספר שהוקלד נשמר בדיוק
+function svSet(valId,v){const e=document.getElementById(valId);if(e&&document.activeElement!==e)e.value=Math.round(+v||0);}
+function svFromSlider(sliderId,valId,snap){
+  const s=document.getElementById(sliderId);
+  s.value=Math.round(+s.value/snap)*snap;
+  const e=document.getElementById(valId);if(e)e.value=s.value;
+  if(sliderId==='fundDraw')updateFundDrawNote();
+  calc();
 }
+function svFromNum(sliderId,valId){
+  const s=document.getElementById(sliderId),e=document.getElementById(valId);
+  const v=Math.max(0,Math.round(+e.value||0));
+  if(v>+s.max)s.max=v;
+  if(v<+s.min)s.min=v;
+  s.value=v;
+  if(sliderId==='fundDraw')updateFundDrawNote();
+  calc();
+}
+function toggleStep(i){if(wizStep===i){wizStep=0;wizRender();}else goStep(i);}
+function nextStep(i){wizDone.add(i);goStep(Math.min(i+1,4));}
 function updateStepSummaries(){
   const set=(i,t)=>{const e=document.getElementById('stepSum'+i);if(e)e.textContent=t;};
   const v=id=>{const e=document.getElementById(id);return e?e.value:'';};
@@ -1546,8 +1559,8 @@ function calc(){
   const fixed=payMode==='fixed',fixedPay=+(document.getElementById('fixedPay')||{}).value||0;
   if(fixed){
     const fp=document.getElementById('fixedPay');
-    if(fp){const cap=Math.max(1000,Math.ceil((children.reduce((s,c)=>s+c.mr,0)+children.reduce((s,c)=>s+c.donM,0))/100)*100);if(+fp.max!==cap)fp.max=cap;}
-    const fv=document.getElementById('fixedPayVal');if(fv)fv.textContent=fixedPay.toLocaleString('he-IL')+' ₪';
+    if(fp){const cap=Math.max(1000,+fp.value||0,Math.ceil((children.reduce((s,c)=>s+c.mr,0)+children.reduce((s,c)=>s+c.donM,0))/100)*100);if(+fp.max!==cap)fp.max=cap;}
+    svSet('fixedPayVal',fixedPay);
   }
   const eng=runEngine({opening,monthly,rateM,fundDraw,taxRate,bAmt,bCount,bMp,bPmts,sYear,children,extraLoans,fixed,fixedPay});
   const {balByYear,maxPocket,totalDep,totalBoostIn,totalTaxPaid,phases,sumLoanPocket,exhaust}=eng;
@@ -2296,8 +2309,8 @@ function loadFromStorage() {
     // סליידרים
     const monthly = document.getElementById('monthly');
     const fundDraw = document.getElementById('fundDraw');
-    if(monthly&&data.monthly){ monthly.value=data.monthly; document.getElementById('monthlyVal').textContent=(+data.monthly).toLocaleString('he-IL')+' ₪'; }
-    if(fundDraw&&data.fundDraw){ fundDraw.value=data.fundDraw; document.getElementById('fundDrawVal').textContent=(+data.fundDraw).toLocaleString('he-IL')+' ₪'; }
+    if(monthly&&data.monthly){ monthly.value=data.monthly; svSet('monthlyVal',data.monthly); }
+    if(fundDraw&&data.fundDraw){ fundDraw.value=data.fundDraw; svSet('fundDrawVal',data.fundDraw); }
 
     // ילדים
     data.children.forEach(c=>{
