@@ -226,6 +226,42 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 .badge.green { background: #d4f0e6; color: #0F6E56; }
 .badge.orange { background: #fdefd4; color: #BA7517; }
 .badge.red { background: #fde0e0; color: #dc2626; }
+.whenbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:#f0f0ff; border:1px solid #c9c9f5; border-radius:10px; padding:8px 12px; margin-bottom:12px; font-size:13px; color:#3f3aa8; font-weight:600; }
+.whenbar .tip { font-weight:400; color:#556; font-size:12px; }
+.seg { display:inline-flex; border:1px solid #4f46e5; border-radius:8px; overflow:hidden; flex-shrink:0; }
+.seg button { font-family:inherit; font-size:12px; font-weight:600; padding:5px 11px; border:none; background:#fff; color:#4f46e5; cursor:pointer; }
+.seg button.on { background:#4f46e5; color:#fff; }
+.when-hint { font-size:11px; color:#4f46e5; margin-top:3px; white-space:nowrap; }
+.pay-title { font-size:13px; font-weight:700; color:#0F6E56; margin:6px 0 10px; }
+.pay-modes { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.pay-mode { border:1.5px solid #d9dde6; border-radius:12px; padding:11px 14px; cursor:pointer; background:#fff; text-align:right; font-family:inherit; color:inherit; }
+.pay-mode b { display:flex; gap:8px; align-items:center; font-size:14px; }
+.pay-mode b i { width:16px; height:16px; border-radius:50%; border:2px solid #aab; display:inline-block; flex-shrink:0; }
+.pay-mode.on { border-color:#1D9E75; background:#f0faf6; }
+.pay-mode.on b i { border-color:#1D9E75; background:radial-gradient(#1D9E75 45%,transparent 50%); }
+.pay-mode p { font-size:12px; color:#667; margin-top:5px; line-height:1.55; font-weight:400; }
+.pay-explain { background:#f0f0ff; border:1px solid #c9c9f5; border-radius:10px; padding:10px 14px; font-size:12.5px; color:#3f3aa8; line-height:1.7; margin-bottom:12px; }
+.btn-auto { font-family:inherit; font-weight:700; font-size:13px; background:linear-gradient(135deg,#e6b84a,#f0d080); border:none; border-radius:9px; padding:9px 16px; color:#1a1a2e; cursor:pointer; margin-top:6px; }
+.fund-alert .alert { border-radius:10px; padding:10px 14px; font-size:13px; line-height:1.65; margin-top:10px; }
+#fundAlert2 .alert { margin:0 0 14px; }
+.fund-alert .alert.warn { background:#fde0e0; border:1.5px solid #dc2626; color:#b91c1c; }
+.fund-alert .alert.ok { background:#e8f5f0; border:1.5px solid #1D9E75; color:#0F6E56; }
+.fund-alert .alert.info { background:#fff8ec; border:1.5px solid #f0d090; color:#BA7517; }
+.btn-settings { font-family:inherit; font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:8px; border:1px solid #d0d4dc; background:#f7f7f9; color:#445; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+.btn-settings svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2; }
+.settings-panel { margin:0 0 16px; border:1.5px solid #c9c9f5; background:#f8f8ff; border-radius:12px; padding:14px 16px; font-size:13px; line-height:1.75; color:#334; }
+.settings-panel h4 { font-size:13px; margin:10px 0 4px; color:#3f3aa8; }
+.settings-panel h4:first-child { margin-top:0; }
+.settings-panel .opt { display:flex; gap:8px; align-items:flex-start; margin:6px 0; cursor:pointer; }
+.settings-panel .opt input { margin-top:5px; accent-color:#4f46e5; }
+.settings-panel .opt small { display:block; color:#667; font-size:12px; }
+.settings-panel .btn-reset { font-family:inherit; font-size:12.5px; font-weight:600; padding:7px 14px; border-radius:8px; border:1px solid #4f46e5; background:#fff; color:#4f46e5; cursor:pointer; margin-top:10px; }
+.phase-legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:#556; margin-bottom:10px; }
+.phase-legend span::before { content:''; display:inline-block; width:10px; height:10px; border-radius:3px; margin-left:5px; vertical-align:middle; background:var(--c); }
+.pbar { display:flex; height:12px; border-radius:6px; overflow:hidden; background:#eef0f4; min-width:110px; }
+.pbar i { display:block; height:100%; }
+.phase-table tr.exh td { background:#fff5f5; }
+@media (max-width: 700px) { .pay-modes { grid-template-columns:1fr; } }
 .summary-box { background: linear-gradient(135deg,#f0faf6,#e8f5f0); border-radius: 12px; padding: 16px 20px; border: 1px solid #b0ddd0; }
 .summary-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 6px 0; border-bottom: 1px solid rgba(29,158,117,0.15); }
 .summary-row:last-child { border-bottom: none; font-weight: 700; font-size: 16px; color: #0F6E56; padding-top: 10px; }
@@ -284,7 +320,7 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 
 @media print {
   #page-landing { display:none!important; }
-  .calc-header-actions,.btn-add,.btn-remove,.slider-card input[type=range] { display:none!important; }
+  .calc-header-actions,.btn-add,.btn-remove,.slider-card input[type=range],.btn-settings,.btn-auto,.whenbar { display:none!important; }
   .wiz-top,.step-h,.step-nav { display:none!important; }
   .step-body { display:block!important; padding-top:0!important; }
   .card,.slider-card { box-shadow:none; break-inside:avoid; border:1px solid #ddd; margin-bottom:10px; padding:12px 16px; }
@@ -653,6 +689,28 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   html[data-theme="dark"] .badge.green { background: rgba(29,158,117,0.22); color: #4dd9a8; }
   html[data-theme="dark"] .badge.orange { background: rgba(230,184,74,0.2); color: #e6b84a; }
   html[data-theme="dark"] .badge.red { background: rgba(220,38,38,0.22); color: #f87171; }
+  html[data-theme="dark"] .whenbar,
+  html[data-theme="dark"] .pay-explain,
+  html[data-theme="dark"] .settings-panel { background: rgba(99,102,241,0.14); border-color: rgba(129,140,248,0.4); color: #c7cdf5; }
+  html[data-theme="dark"] .whenbar .tip,
+  html[data-theme="dark"] .settings-panel .opt small { color: #9aa6c0; }
+  html[data-theme="dark"] .settings-panel h4 { color: #a5b4fc; }
+  html[data-theme="dark"] .seg { border-color: #818cf8; }
+  html[data-theme="dark"] .seg button { background: #1e2639; color: #a5b4fc; }
+  html[data-theme="dark"] .seg button.on { background: #6366f1; color: #fff; }
+  html[data-theme="dark"] .when-hint { color: #a5b4fc; }
+  html[data-theme="dark"] .pay-title { color: #4dd9a8; }
+  html[data-theme="dark"] .pay-mode { background: #1e2639; border-color: #2d3650; color: #e6e9f2; }
+  html[data-theme="dark"] .pay-mode p { color: #9aa6c0; }
+  html[data-theme="dark"] .pay-mode.on { background: rgba(29,158,117,0.16); border-color: #1D9E75; }
+  html[data-theme="dark"] .btn-settings { background: #1e2639; border-color: #2d3650; color: #c4cde2; }
+  html[data-theme="dark"] .settings-panel .btn-reset { background: #1e2639; color: #a5b4fc; border-color: #818cf8; }
+  html[data-theme="dark"] .fund-alert .alert.warn { background: rgba(220,38,38,0.18); color: #fca5a5; border-color: #dc2626; }
+  html[data-theme="dark"] .fund-alert .alert.ok { background: rgba(29,158,117,0.16); color: #4dd9a8; border-color: #1D9E75; }
+  html[data-theme="dark"] .fund-alert .alert.info { background: rgba(230,184,74,0.14); color: #e6b84a; border-color: rgba(230,184,74,0.5); }
+  html[data-theme="dark"] .phase-legend { color: #9aa6c0; }
+  html[data-theme="dark"] .pbar { background: #2d3650; }
+  html[data-theme="dark"] .phase-table tr.exh td { background: rgba(220,38,38,0.14); }
 
   /* שלבים */
   html[data-theme="dark"] .step-h { background: #1a2133; border-color: #2d3650; box-shadow: 0 2px 12px rgba(0,0,0,0.35); }
@@ -907,8 +965,13 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
   <div class="step-body">
 <div class="card">
   <p class="card-title">ילדים והלוואות</p>
+  <div class="whenbar" id="whenBar">
+    <span>מועד ההלוואה מוזן לפי:</span>
+    <span class="seg"><button type="button" id="whenY" class="on" onclick="setWhenMode('y')">שנה</button><button type="button" id="whenM" onclick="setWhenMode('m')">חודשים מתחילת החישוב</button></span>
+    <span class="tip">החלפה ממירה את כל הערכים אוטומטית.</span>
+  </div>
   <div class="children-header">
-    <span></span><span>שם הילד</span><span>הלוואה (₪)</span><span>שנת ייעוד</span><span>מס' חודשי החזר</span><span>מענק כולל (₪)</span><span>תרומה חודשית</span><span>שולם עד היום</span><span>סה"כ תרומה נדרשת</span>
+    <span></span><span>שם הילד</span><span>הלוואה (₪)</span><span id="whenHead">שנת ייעוד</span><span>מס' חודשי החזר</span><span>מענק כולל (₪)</span><span>תרומה חודשית</span><span>שולם עד היום</span><span>סה"כ תרומה נדרשת</span>
   </div>
   <div id="childrenRows"></div>
   <div style="display:flex;gap:8px;margin-top:6px;">
@@ -938,7 +1001,12 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
     <input type="range" id="monthly" min="200" max="5000" step="100" value="1200" oninput="document.getElementById('monthlyVal').textContent=(+this.value).toLocaleString('he-IL')+' ₪';calc()">
     <div class="slider-hint">נעצרת אוטומטית בשנת ההלוואה הראשונה</div>
   </div>
-  <div class="slider-field">
+  <p class="pay-title">איך משלמים את ההחזר אחרי החתונות?</p>
+  <div class="pay-modes">
+    <button type="button" class="pay-mode on" id="pmChild" onclick="setPayMode('child')"><b><i></i>משיכה קבועה לכל ילד</b><p>הקופה משלמת סכום קבוע על כל הלוואה, ואתה משלם את היתרה והתרומה. התשלום שלך משתנה לאורך הזמן.</p></button>
+    <button type="button" class="pay-mode" id="pmFixed" onclick="setPayMode('fixed')"><b><i></i>תשלום חודשי קבוע מהכיס</b><p>אתה קובע סכום אחד לחודש. הוא כולל את התרומה לגמח כל עוד היא קיימת, והקופה משלימה את השאר.</p></button>
+  </div>
+  <div class="slider-field" id="optChild">
     <div class="slider-top">
       <span class="slider-label">משיכה חודשית מהקופה לכל ילד (אחרי קבלת הלוואה)</span>
       <span class="slider-val" id="fundDrawVal">1,000 ₪</span>
@@ -947,10 +1015,34 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
     <div id="fundDrawNote" style="font-size:12px;color:#BA7517;margin-top:5px;background:#fff8ec;border-radius:6px;padding:5px 10px;display:inline-block;"></div>
     <div class="slider-hint" id="fundDrawHint">זהו סכום נטו שמגיע לפרעון · הקופה תמשוך יותר בגלל מס</div>
   </div>
+  <div class="slider-field" id="optFixed" style="display:none;">
+    <div class="pay-explain">ℹ️ התשלום הקבוע כולל את התרומה. כשהתרומה נגמרת, אותו סכום ממשיך ללכת להחזר ההלוואות, והקופה צריכה לממן פחות. הבוסט וההלוואות הנוספות אינם חלק מהתשלום הקבוע.</div>
+    <div class="slider-top">
+      <span class="slider-label">תשלום חודשי קבוע מהכיס (מהחתונה הראשונה)</span>
+      <span class="slider-val" id="fixedPayVal">0 ₪</span>
+    </div>
+    <input type="range" id="fixedPay" min="0" max="6000" step="10" value="0" oninput="document.getElementById('fixedPayVal').textContent=(+this.value).toLocaleString('he-IL')+' ₪';calc()">
+    <button type="button" class="btn-auto" onclick="autoFixedPay()">⚡ חשב לי אוטומטית את התשלום הנמוך ביותר שהקופה מכסה</button>
+  </div>
+  <div class="fund-alert" id="fundAlert"></div>
 </div>
 
 <div class="card">
-  <p class="card-title">הגדרות בסיס</p>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+    <p class="card-title" style="margin-bottom:0;">הגדרות בסיס</p>
+    <button type="button" class="btn-settings" id="btnSettings" onclick="toggleSettings()" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>הגדרות חישוב</button>
+  </div>
+  <div class="settings-panel" id="calcSettings" style="display:none;">
+    <h4>תשואה</h4>
+    <div>ברירת המחדל היא 7% בשנה. זו הנחה ולא הבטחה, והיא נקבעת בשדה "תשואה שנתית" שמתחת.</div>
+    <div class="opt-group">
+      <label class="opt"><input type="radio" name="yieldMode" value="eff" onchange="setYieldMode('eff')"><span><b>תשואה אפקטיבית (מומלץ)</b><small>7% פירושו שהקופה גדלה בדיוק ב-7% במהלך שנה. כך מדווחות קופות על התשואה שלהן.</small></span></label>
+      <label class="opt"><input type="radio" name="yieldMode" value="nom" onchange="setYieldMode('nom')"><span><b>תשואה נומינלית</b><small>7% מחולק ב-12 לכל חודש, ובפועל מתקבל קצת יותר: <span id="nomExample">7.23%</span> בשנה. כך חישב המחשבון עד עכשיו.</small></span></label>
+    </div>
+    <h4>מס</h4>
+    <div>ברירת המחדל היא 16% על המשיכות מהקופה (25% מס על הרווח הריאלי, שזה בערך 16% אפקטיבי). אפשר לשנות את האחוז או לכבות את המס בשדה "מס על משיכות מהקופה" שמתחת.</div>
+    <button type="button" class="btn-reset" onclick="resetCalcSettings()">החזר לברירות המחדל (7% אפקטיבי, מס 16%)</button>
+  </div>
   <div class="grid4">
     <div class="field"><label>שם המשפחה</label><input type="text" id="familyName" placeholder="משפחת כהן" oninput="calc()"><div class="unit">לדוח</div></div>
     <div class="field"><label>סכום פתיחה לקופה</label><input type="number" id="opening" value="0" step="5000" min="0" oninput="calc()"><div class="unit">₪ (0 אם אין סכום פתיחה)</div></div>
@@ -1037,16 +1129,18 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
   </div>
 </div>
 
+<div class="fund-alert" id="fundAlert2"></div>
 <div id="metrics" class="metrics"></div>
 
 <div class="card">
   <p class="card-title">עלות חודשית לפי תקופות</p>
+  <div class="phase-legend"><span style="--c:#6366f1">הפקדה לקופה</span><span style="--c:#f97316">פרעון בוסט</span><span style="--c:#e6b84a">תרומה לגמח</span><span style="--c:#1D9E75">פרעון גמח על חשבונך</span><span style="--c:#94a3b8">הלוואות נוספות</span></div>
   <div style="overflow-x:auto">
     <table class="phase-table">
       <thead><tr>
         <th>תקופה</th><th>הפקדה לקופה</th><th>פרעון הלוואת משיאים</th><th>תרומה לגמח</th>
         <th>פרעון גמח</th><th>משיכה מקופה</th><th>פרעון הלוואות נוספות</th>
-        <th>סה"כ לתשלום</th><th>ילדים פעילים</th>
+        <th>סה"כ לתשלום</th><th>ילדים פעילים</th><th></th>
       </tr></thead>
       <tbody id="phaseBody"></tbody>
     </table>
@@ -1075,6 +1169,72 @@ let chartInstance=null, childCount=0, extraCount=0;
 function fmt(n){return Math.round(n).toLocaleString('he-IL');}
 function shapzer(p,r,n){if(!n||!p)return 0;const mr=r/100/12;if(mr===0)return p/n;return p*(mr*Math.pow(1+mr,n))/(Math.pow(1+mr,n)-1);}
 
+// ===== הגדרות חישוב: שיטת תשואה, אופן הזנת מועד ההלוואה, אופן תשלום ההחזר =====
+const MONTHS_HE=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+let yieldMode='eff',whenMode='y',payMode='child';
+function monthlyRate(pct){return yieldMode==='eff'?Math.pow(1+pct/100,1/12)-1:pct/100/12;}
+function monthLabel(m,sYear){const i=m-1;return MONTHS_HE[((i%12)+12)%12]+' '+(sYear+Math.floor(i/12));}
+function startYearVal(){return +(document.getElementById('startYear')||{}).value||2026;}
+function setYieldMode(m){yieldMode=m;syncSettingsUI();calc();}
+function syncSettingsUI(){
+  document.querySelectorAll('input[name="yieldMode"]').forEach(r=>{r.checked=r.value===yieldMode;});
+  const r=+(document.getElementById('rate')||{}).value||7,ex=document.getElementById('nomExample');
+  if(ex)ex.textContent=((Math.pow(1+r/100/12,12)-1)*100).toFixed(2)+'%';
+}
+function toggleSettings(){
+  const p=document.getElementById('calcSettings'),b=document.getElementById('btnSettings');if(!p)return;
+  const open=p.style.display==='none';p.style.display=open?'block':'none';if(b)b.setAttribute('aria-expanded',open?'true':'false');
+  syncSettingsUI();
+}
+function resetCalcSettings(){
+  document.getElementById('rate').value=7;document.getElementById('taxRate').value=16;yieldMode='eff';
+  const tx=document.getElementById('taxEnabled');
+  if(tx&&!tx.checked){tx.checked=true;toggleTax();}else calc();
+  syncSettingsUI();
+}
+
+function setPayMode(m){
+  const first=m==='fixed'&&payMode!=='fixed';
+  payMode=m;applyPayUI();
+  if(first&&!(+document.getElementById('fixedPay').value))autoFixedPay();else calc();
+}
+function applyPayUI(){
+  const f=payMode==='fixed';
+  document.getElementById('pmChild').classList.toggle('on',!f);
+  document.getElementById('pmFixed').classList.toggle('on',f);
+  document.getElementById('optChild').style.display=f?'none':'';
+  document.getElementById('optFixed').style.display=f?'':'none';
+  const v=document.getElementById('fixedPay');document.getElementById('fixedPayVal').textContent=(+v.value).toLocaleString('he-IL')+' ₪';
+}
+
+function setWhenMode(m){
+  if(m===whenMode)return;
+  const sYear=startYearVal();
+  document.querySelectorAll('.child-row').forEach(row=>{
+    const id=row.id.replace('crow_',''),el=document.getElementById('cy'+id);if(!el)return;
+    const v=+el.value;if(!v)return;
+    el.value=m==='m'?(v-sYear)*12+1:sYear+Math.floor((v-1)/12);
+  });
+  whenMode=m;applyWhenUI();calc();
+}
+function applyWhenUI(){
+  const mm=whenMode==='m';
+  const hd=document.getElementById('whenHead');if(hd)hd.textContent=mm?'חודש ההלוואה (מתחילת החישוב)':'שנת ייעוד';
+  const y=document.getElementById('whenY'),b=document.getElementById('whenM');
+  if(y)y.classList.toggle('on',!mm);if(b)b.classList.toggle('on',mm);
+  document.querySelectorAll('.child-row').forEach(row=>{
+    const id=row.id.replace('crow_','');
+    const lab=document.getElementById('cylab'+id),el=document.getElementById('cy'+id);
+    if(lab)lab.textContent=mm?'חודש ההלוואה (מתחילת החישוב)':'שנת ייעוד';
+    if(el){el.min=mm?1:2024;el.max=mm?600:2060;el.placeholder=mm?'חודש ההלוואה':'שנת ייעוד';}
+  });
+  updateWhenHints();
+}
+function updateWhenHints(){
+  const sYear=startYearVal();
+  getChildren().forEach(c=>{const h=document.getElementById('cyh'+c.id);if(h)h.textContent='מתחיל ב'+monthLabel(c.lm,sYear);});
+}
+
 function showCalc(){
   document.getElementById('page-landing').style.display='none';
   document.getElementById('page-calc').style.display='block';
@@ -1088,9 +1248,11 @@ function showCalc(){
       addChild('דוד',   200000, 2038, 100, 12000, 200, 2000, 24000);
     }
     wizInit(loaded);
+    applyModesUI();
     calc();
   }
 }
+function applyModesUI(){applyWhenUI();applyPayUI();syncSettingsUI();}
 // ===== מחשבון בשלבים (הצגה והסתרה בלבד; החישוב לא משתנה) =====
 const WIZ_NAMES=['הילדים והגמח','הקופה וההשקעה','הלוואות נוספות','התוצאות והדוח'];
 let wizStep=1,wizDone=new Set(),wizMode='steps';
@@ -1131,7 +1293,8 @@ function updateStepSummaries(){
   const ch=getChildren();
   set(1,ch.length?ch.map(c=>c.name).join(', ')+' · שנות ייעוד '+ch.map(c=>c.year).join(', '):'לא הוזנו ילדים');
   const tax=document.getElementById('taxEnabled');
-  set(2,'פתיחה '+fmt(+v('opening')||0)+' ₪ · הפקדה '+fmt(+v('monthly')||0)+' ₪ לחודש · תשואה '+v('rate')+'% · '+(tax&&!tax.checked?'ללא מס':'מס '+v('taxRate')+'%'));
+  const payTxt=payMode==='fixed'?' · תשלום קבוע '+fmt(+v('fixedPay')||0)+' ₪':'';
+  set(2,'פתיחה '+fmt(+v('opening')||0)+' ₪ · הפקדה '+fmt(+v('monthly')||0)+' ₪ לחודש'+payTxt+' · תשואה '+v('rate')+'% · '+(tax&&!tax.checked?'ללא מס':'מס '+v('taxRate')+'%'));
   const b=document.getElementById('boostEnabled'),nx=document.querySelectorAll('.extra-row').length;
   set(3,(b&&!b.checked?'ללא הלוואת בוסט':'בוסט '+v('boostCount')+' × '+fmt(+v('boostAmt')||0)+' ₪')+(nx?' · '+(nx===1?'הלוואה נוספת אחת':nx+' הלוואות נוספות'):''));
 }
@@ -1175,7 +1338,7 @@ function showLanding(){
 
 function addChild(name,loan,year,payments,grant,donM,donP,donT){
   if(childCount>=8){alert('מקסימום 8 ילדים');return;}
-  name=name||''; loan=loan||200000; year=year||2031; payments=payments||100; grant=grant||0; donM=donM||0; donP=donP||0; donT=donT||0;
+  name=name||''; loan=loan||200000; year=year||(whenMode==='m'?(2031-startYearVal())*12+1:2031); payments=payments||100; grant=grant||0; donM=donM||0; donP=donP||0; donT=donT||0;
   const id=childCount++;
   const div=document.createElement('div');
   div.className='child-row'; div.id='crow_'+id;
@@ -1183,7 +1346,7 @@ function addChild(name,loan,year,payments,grant,donM,donP,donT){
     '<button class="btn-remove" onclick="delChild(\'crow_'+id+'\')">×</button>'+
     '<div class="child-field"><label class="mobile-label">שם הילד</label><input type="text" id="cn'+id+'" value="'+name+'" placeholder="שם הילד" oninput="calc()"></div>'+
     '<div class="child-field"><label class="mobile-label">הלוואה (₪)</label><input type="number" id="cl'+id+'" value="'+loan+'" step="10000" placeholder="הלוואה (₪)" oninput="updC('+id+');calc()"></div>'+
-    '<div class="child-field"><label class="mobile-label">שנת ייעוד</label><input type="number" id="cy'+id+'" value="'+year+'" step="1" min="2024" max="2060" placeholder="שנת ייעוד" oninput="calc()"></div>'+
+    '<div class="child-field"><label class="mobile-label" id="cylab'+id+'">'+(whenMode==='m'?'חודש ההלוואה (מתחילת החישוב)':'שנת ייעוד')+'</label><div class="when-wrap"><input type="number" id="cy'+id+'" value="'+year+'" step="1" min="'+(whenMode==='m'?1:2024)+'" max="'+(whenMode==='m'?600:2060)+'" placeholder="'+(whenMode==='m'?'חודש ההלוואה':'שנת ייעוד')+'" oninput="calc()"><div class="when-hint" id="cyh'+id+'"></div></div></div>'+
     '<div class="child-field"><label class="mobile-label">מס\' חודשי החזר</label><input type="number" id="cp'+id+'" value="'+payments+'" step="10" min="12" max="240" placeholder="מספר חודשים" title="מספר החודשים להחזר ההלוואה (לא סכום)" oninput="updC('+id+');calc()"></div>'+
     '<div class="child-field"><label class="mobile-label">מענק כולל (₪)</label><input type="number" id="cg'+id+'" value="'+grant+'" step="500" placeholder="מענק כולל (₪)" oninput="updC('+id+');calc()"></div>'+
     '<div class="child-field"><label class="mobile-label">תרומה חודשית (₪)</label><input type="number" id="cdm'+id+'" value="'+donM+'" step="50" min="0" placeholder="תרומה חודשית (₪)" oninput="updC('+id+');calc()"></div>'+
@@ -1261,10 +1424,12 @@ function delExtra(id){const el=document.getElementById(id);if(el){el.remove();ca
 function getChildren(){
   return Array.from(document.querySelectorAll('.child-row')).map(row=>{
     const id=row.id.replace('crow_','');
-    const loan=+(document.getElementById('cl'+id)||{}).value||0,year=+(document.getElementById('cy'+id)||{}).value||2030,payments=+(document.getElementById('cp'+id)||{}).value||100,grant=+(document.getElementById('cg'+id)||{}).value||0,name=(document.getElementById('cn'+id)||{}).value||('ילד '+(+id+1)),donM=+(document.getElementById('cdm'+id)||{}).value||0,donP=+(document.getElementById('cdp'+id)||{}).value||0,donT=+(document.getElementById('cdt'+id)||{}).value||0;
+    const sY=startYearVal(),rawWhen=+(document.getElementById('cy'+id)||{}).value;
+    const lm=whenMode==='m'?Math.max(1,Math.round(rawWhen)||1):((rawWhen||2030)-sY)*12+1,year=sY+Math.floor((lm-1)/12);
+    const loan=+(document.getElementById('cl'+id)||{}).value||0,payments=+(document.getElementById('cp'+id)||{}).value||100,grant=+(document.getElementById('cg'+id)||{}).value||0,name=(document.getElementById('cn'+id)||{}).value||('ילד '+(+id+1)),donM=+(document.getElementById('cdm'+id)||{}).value||0,donP=+(document.getElementById('cdp'+id)||{}).value||0,donT=+(document.getElementById('cdt'+id)||{}).value||0;
     const mr=loan>0?loan/payments:0,ep=loan>0?Math.max(1,Math.round((loan-grant)/mr)):0;
     const donRem=donT>0&&donP<donT?donT-donP:0,donML=donM>0&&donRem>0?Math.ceil(donRem/donM):0;
-    return{id,name,loan,year,payments,grant,mr,ep,donM,donP,donT,donRem,donML};
+    return{id,name,loan,year,lm,payments,grant,mr,ep,donM,donP,donT,donRem,donML};
   }).filter(c=>c.loan>0);
 }
 
@@ -1277,8 +1442,90 @@ function getExtraLoans(){
   }).filter(l=>l.amt>0);
 }
 
+// מנוע החישוב החודשי. פונקציה טהורה (בלי DOM) כדי ששני אופני התשלום וחישוב התשלום האוטומטי ישתמשו באותו קוד
+function runEngine(P){
+  const {opening,monthly,rateM,fundDraw,taxRate,bAmt,bCount,bMp,bPmts,sYear,children,extraLoans,fixed,fixedPay}=P;
+  const firstLoanMonth=Math.min(...children.map(c=>c.lm));
+  let balance=opening,balByYear=[],maxPocket=0,totalDep=0,totalBoostIn=0,totalTaxPaid=0,sumLoanPocket=0,exhaust=null,phases=[],lastKey=null;
+  const boostStarts=[];for(let b=0;b<bCount;b++)boostStarts.push(7+b*12);
+  for(let m=1;m<=360;m++){
+    const year=sYear+Math.floor((m-1)/12);
+    boostStarts.forEach(bs=>{if(m===bs){balance+=bAmt;totalBoostIn+=bAmt;}});
+    if(m===1)extraLoans.forEach(l=>{balance+=l.amt;});
+    balance*=(1+rateM);
+    const preLoan=m<firstLoanMonth;
+    if(preLoan){balance+=monthly;totalDep+=monthly;}
+    let activeB=0;boostStarts.forEach(bs=>{if(m>=bs&&m<=bs+bPmts-1)activeB++;});
+    const boostPay=Math.min(activeB,2)*bMp;
+    let extraPay=0;extraLoans.forEach(l=>{if(m>=1&&m<=l.pmts)extraPay+=l.mp;});
+    let donPay=0;children.forEach(c=>{if(c.donM>0&&c.donML>0&&m<=c.donML)donPay+=c.donM;});
+    let fundW=0,pocketR=0,live=0,F=0,exm=false;
+    children.forEach(c=>{const el=m-c.lm;if(el>=0&&el<c.ep){
+      live++;F+=c.mr;
+      if(!fixed){
+        const netDraw=Math.min(fundDraw,c.mr),grossDraw=netDraw/(1-taxRate);
+        fundW+=grossDraw;pocketR+=c.mr-netDraw;totalTaxPaid+=(grossDraw-netDraw);
+      }
+    }});
+    if(fixed&&live){
+      // תשלום קבוע מהכיס שכולל את התרומה; הקופה משלימה את שאר ההחזר, עד שהיא נגמרת
+      const Xe=Math.max(fixedPay,donPay);
+      let net=Math.min(F,Math.max(0,F+donPay-Xe)),gross=net/(1-taxRate);
+      const avail=Math.max(balance,0);
+      if(gross>avail){gross=avail;net=gross*(1-taxRate);exm=true;if(exhaust===null)exhaust=m;}
+      fundW=gross;pocketR=F-net;totalTaxPaid+=(gross-net);
+    }
+    balance-=fundW;
+    if(!fixed&&live&&balance<-0.5){exm=true;if(exhaust===null)exhaust=m;}
+    sumLoanPocket+=pocketR;
+    const dep=preLoan?monthly:0,tp=dep+boostPay+pocketR+extraPay+donPay;
+    if(tp>maxPocket)maxPocket=tp;
+    const key=(preLoan?'pre':'post')+'_'+live+'_'+Math.min(activeB,2)+'_'+Math.round(extraPay)+'_'+Math.round(donPay)+(fixed?'_'+Math.round(pocketR)+'_'+(exm?1:0):'');
+    if(key!==lastKey){phases.push({year,endYear:year,dep,boost:Math.round(boostPay),pocketR,fundW,live,extraPay:Math.round(extraPay),donPay:Math.round(donPay),exm});lastKey=key;}
+    else phases[phases.length-1].endYear=year;
+    if(m%12===0)balByYear.push({year,bal:Math.round(balance)});
+  }
+  return{balByYear,maxPocket,totalDep,totalBoostIn,totalTaxPaid,phases,sumLoanPocket,exhaust,firstLoanMonth};
+}
+
+function buildEngineParams(){
+  const g=id=>document.getElementById(id);
+  const taxEnabled=g('taxEnabled')?.checked!==false;
+  const bAmt=+(g('boostAmt')||{}).value||20000,bRate=+(g('boostRate')||{}).value||5.5,bPmts=+(g('boostPayments')||{}).value||86;
+  return{
+    opening:Math.max(0,+(g('opening')||{}).value||0),monthly:+(g('monthly')||{}).value||1200,
+    rateM:monthlyRate(+(g('rate')||{}).value||7),fundDraw:+(g('fundDraw')||{}).value||1000,
+    taxRate:taxEnabled?(+(g('taxRate')||{}).value||16)/100:0,bAmt,
+    bCount:(g('boostEnabled')&&!g('boostEnabled').checked)?0:(+(g('boostCount')||{}).value||4),
+    bMp:shapzer(bAmt,bRate,bPmts),bPmts,sYear:startYearVal(),children:getChildren(),extraLoans:getExtraLoans(),fixed:true,fixedPay:0
+  };
+}
+
+// התשלום הקבוע הנמוך ביותר (בקפיצות של 10 ₪) שבו הקופה מכסה את כל ההחזרים עד הסוף
+function autoFixedPay(){
+  const P=buildEngineParams();
+  if(!P.children.length)return;
+  let lo=0,hi=P.children.reduce((s,c)=>s+c.mr,0)+P.children.reduce((s,c)=>s+c.donM,0);
+  P.fixedPay=0;
+  if(runEngine(P).exhaust===null){hi=0;}
+  else for(let i=0;i<40;i++){const mid=(lo+hi)/2;P.fixedPay=mid;if(runEngine(P).exhaust===null)hi=mid;else lo=mid;}
+  const fp=document.getElementById('fixedPay'),v=Math.ceil(hi/10)*10;
+  if(fp){if(v>+fp.max)fp.max=v;fp.value=v;}
+  calc();
+}
+
+function renderFundAlert(eng,sYear,fixed,fixedPay,children){
+  let h='';
+  const D0=children.reduce((s,c)=>s+(c.donML>0?c.donM:0),0);
+  if(fixed&&fixedPay<D0)h+='<div class="alert info">ℹ️ התשלום הקבוע נמוך מסכום התרומה ('+fmt(D0)+' ₪ לחודש). התרומה היא חובה, ולכן בתקופת התרומה אתה משלם לפחות '+fmt(D0)+' ₪.</div>';
+  if(eng.exhaust!==null){
+    h+='<div class="alert warn">⚠ <b>הקופה נגמרת ב'+monthLabel(eng.exhaust,sYear)+'</b>, לפני שכל ההלוואות נפרעות. '+(fixed?'מאותו חודש ההחזר המלא על חשבונך (השורות המסומנות באדום בטבלה). כדאי להגדיל את התשלום הקבוע או ללחוץ על "חשב לי אוטומטית".':'בשיטה הזו המחשבון ממשיך למשוך גם כשאין כסף, ולכן היתרה יורדת למינוס. כדאי להקטין את המשיכה לכל ילד או להגדיל את ההפקדה.')+'</div>';
+  } else h+='<div class="alert ok">✓ הקופה מכסה את כל ההחזרים.</div>';
+  ['fundAlert','fundAlert2'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=h;});
+}
+
 function calc(){
-  const opening=Math.max(0, +(document.getElementById('opening')||{}).value||0),monthly=+(document.getElementById('monthly')||{}).value||1200,rateAnn=(+(document.getElementById('rate')||{}).value||7)/100,rateM=rateAnn/12,fundDraw=+(document.getElementById('fundDraw')||{}).value||1000,taxEnabled=document.getElementById('taxEnabled')?.checked!==false,taxRate=taxEnabled?(+(document.getElementById('taxRate')||{}).value||16)/100:0,bAmt=+(document.getElementById('boostAmt')||{}).value||20000,bCount=(document.getElementById('boostEnabled')&&!document.getElementById('boostEnabled').checked)?0:(+(document.getElementById('boostCount')||{}).value||4),bRate=+(document.getElementById('boostRate')||{}).value||5.5,bPmts=+(document.getElementById('boostPayments')||{}).value||86,sYear=+(document.getElementById('startYear')||{}).value||2026;
+  const opening=Math.max(0, +(document.getElementById('opening')||{}).value||0),monthly=+(document.getElementById('monthly')||{}).value||1200,rateM=monthlyRate(+(document.getElementById('rate')||{}).value||7),fundDraw=+(document.getElementById('fundDraw')||{}).value||1000,taxEnabled=document.getElementById('taxEnabled')?.checked!==false,taxRate=taxEnabled?(+(document.getElementById('taxRate')||{}).value||16)/100:0,bAmt=+(document.getElementById('boostAmt')||{}).value||20000,bCount=(document.getElementById('boostEnabled')&&!document.getElementById('boostEnabled').checked)?0:(+(document.getElementById('boostCount')||{}).value||4),bRate=+(document.getElementById('boostRate')||{}).value||5.5,bPmts=+(document.getElementById('boostPayments')||{}).value||86,sYear=+(document.getElementById('startYear')||{}).value||2026;
 
   updateFundDrawNote();
   const bMp=shapzer(bAmt,bRate,bPmts),bTotal=bMp*bPmts,bInt=bTotal-bAmt;
@@ -1295,39 +1542,21 @@ function calc(){
     if(chartInstance){chartInstance.destroy();chartInstance=null;}return;
   }
 
-  const firstLoanYear=Math.min(...children.map(c=>c.year)),firstLoanMonth=(firstLoanYear-sYear)*12;
-  let balance=opening,balByYear=[],maxPocket=0,totalDep=0,totalBoostIn=0,totalTaxPaid=0,phases=[],lastKey=null;
+  const firstLoanMonth=Math.min(...children.map(c=>c.lm)),firstLoanYear=sYear+Math.floor((firstLoanMonth-1)/12),depMonths=Math.max(0,firstLoanMonth-1);
+  const fixed=payMode==='fixed',fixedPay=+(document.getElementById('fixedPay')||{}).value||0;
+  if(fixed){
+    const fp=document.getElementById('fixedPay');
+    if(fp){const cap=Math.max(1000,Math.ceil((children.reduce((s,c)=>s+c.mr,0)+children.reduce((s,c)=>s+c.donM,0))/100)*100);if(+fp.max!==cap)fp.max=cap;}
+    const fv=document.getElementById('fixedPayVal');if(fv)fv.textContent=fixedPay.toLocaleString('he-IL')+' ₪';
+  }
+  const eng=runEngine({opening,monthly,rateM,fundDraw,taxRate,bAmt,bCount,bMp,bPmts,sYear,children,extraLoans,fixed,fixedPay});
+  const {balByYear,maxPocket,totalDep,totalBoostIn,totalTaxPaid,phases,sumLoanPocket,exhaust}=eng;
+  renderFundAlert(eng,sYear,fixed,fixedPay,children);
+  updateWhenHints();
   const boostStarts=[];for(let b=0;b<bCount;b++)boostStarts.push(7+b*12);
 
-  for(let m=1;m<=360;m++){
-    const year=sYear+Math.floor((m-1)/12);
-    boostStarts.forEach(bs=>{if(m===bs){balance+=bAmt;totalBoostIn+=bAmt;}});
-    if(m===1)extraLoans.forEach(l=>{balance+=l.amt;});
-    balance*=(1+rateM);
-    const preLoan=m<=firstLoanMonth;
-    if(preLoan){balance+=monthly;totalDep+=monthly;}
-    let activeB=0;boostStarts.forEach(bs=>{if(m>=bs&&m<=bs+bPmts-1)activeB++;});
-    const boostPay=Math.min(activeB,2)*bMp;
-    let extraPay=0;extraLoans.forEach(l=>{if(m>=1&&m<=l.pmts)extraPay+=l.mp;});
-    let donPay=0;children.forEach(c=>{if(c.donM>0&&c.donML>0&&m<=c.donML)donPay+=c.donM;});
-    let fundW=0,pocketR=0,live=0;
-    children.forEach(c=>{const lm=(c.year-sYear)*12,el=m-lm;if(el>=0&&el<c.ep){
-      const netDraw = Math.min(fundDraw, c.mr);
-      const grossDraw = netDraw / (1 - taxRate);
-      fundW+=grossDraw; pocketR+=c.mr-netDraw; live++;
-      totalTaxPaid += (grossDraw - netDraw);
-    }});
-    balance-=fundW;
-    const dep=preLoan?monthly:0,tp=dep+boostPay+pocketR+extraPay+donPay;
-    if(tp>maxPocket)maxPocket=tp;
-    const key=(preLoan?'pre':'post')+'_'+live+'_'+Math.min(activeB,2)+'_'+Math.round(extraPay)+'_'+Math.round(donPay);
-    if(key!==lastKey){phases.push({year,endYear:year,dep,boost:Math.round(boostPay),pocketR,fundW,live,extraPay:Math.round(extraPay),donPay:Math.round(donPay)});lastKey=key;}
-    else phases[phases.length-1].endYear=year;
-    if(m%12===0)balByYear.push({year,bal:Math.round(balance)});
-  }
-
   const totalExtraIn=extraLoans.reduce((s,l)=>s+l.amt,0),totalDeposited=opening+totalBoostIn+totalDep+totalExtraIn;
-  let ffHtml='<div class="flow-item"><div class="f-label">סכום פתיחה</div><div class="f-val">'+fmt(opening)+' ₪</div><div class="f-sub">חד פעמי</div></div><div class="flow-item"><div class="f-label">הפקדות חודשיות</div><div class="f-val">'+fmt(monthly)+' ₪</div><div class="f-sub">'+firstLoanMonth+' חודשים = '+fmt(totalDep)+' ₪</div></div><div class="flow-item"><div class="f-label">הלוואת בוסט (קרן)</div><div class="f-val">'+bCount+' × '+fmt(bAmt)+' ₪</div><div class="f-sub">= '+fmt(totalBoostIn)+' ₪</div></div>';
+  let ffHtml='<div class="flow-item"><div class="f-label">סכום פתיחה</div><div class="f-val">'+fmt(opening)+' ₪</div><div class="f-sub">חד פעמי</div></div><div class="flow-item"><div class="f-label">הפקדות חודשיות</div><div class="f-val">'+fmt(monthly)+' ₪</div><div class="f-sub">'+depMonths+' חודשים = '+fmt(totalDep)+' ₪</div></div><div class="flow-item"><div class="f-label">הלוואת בוסט (קרן)</div><div class="f-val">'+bCount+' × '+fmt(bAmt)+' ₪</div><div class="f-sub">= '+fmt(totalBoostIn)+' ₪</div></div>';
   extraLoans.forEach(l=>{ffHtml+='<div class="flow-item"><div class="f-label">'+l.name+'</div><div class="f-val">'+fmt(l.amt)+' ₪</div><div class="f-sub">'+fmt(l.mp)+' ₪/חודש</div></div>';});
   ffHtml+='<div class="flow-item accent"><div class="f-label">סה"כ קרן (לפני תשואה)</div><div class="f-val">'+fmt(totalDeposited)+' ₪</div><div class="f-sub">+ תשואה '+(document.getElementById('rate').value||7)+'%</div></div>';
   const ff=document.getElementById('fundFlow');if(ff)ff.innerHTML=ffHtml;
@@ -1344,7 +1573,10 @@ function calc(){
   if(met)met.innerHTML='<div class="metric '+(balFirst>100000?'good':balFirst>0?'warn':'bad')+'"><div class="m-label">קופה בהלוואה הראשונה ('+firstLoanYear+')</div><div class="m-val">'+fmt(balFirst/1000)+'K ₪</div></div><div class="metric '+(minBal>30000?'good':minBal>0?'warn':'bad')+'"><div class="m-label">מינימום בשיא עומס</div><div class="m-val">'+fmt(minBal/1000)+'K ₪</div></div><div class="metric '+(finalBal>100000?'good':finalBal>0?'warn':'bad')+'"><div class="m-label">יתרה אחרי כל ההחזרים</div><div class="m-val">'+fmt(finalBal/1000)+'K ₪</div><div class="m-sub">נכס שנשאר לך</div></div><div class="metric warn"><div class="m-label">שיא עומס חודשי</div><div class="m-val">'+fmt(maxPocket)+' ₪</div><div class="m-sub">כולל בוסט + החזר</div></div>'+(totalTaxPaid>0?'<div class="metric" style="border-top:3px solid #BA7517;background:#fff8ec;"><div class="m-label">🏛️ מס משוער על משיכות מהקופה</div><div class="m-val" style="color:#BA7517;">'+fmt(totalTaxPaid)+' ₪</div><div class="m-sub">16% מס אפקטיבי על רווחי הקופה (25% על הרווח הריאלי בניכוי אינפלציה)</div></div>':'');
 
   const tb=document.getElementById('phaseBody');
-  if(tb){tb.innerHTML='';phases.slice(0,16).forEach(p=>{const tp=p.dep+p.boost+p.pocketR+(p.extraPay||0)+(p.donPay||0),pct=maxPocket>0?Math.round(tp/maxPocket*100):0,cls=pct>80?'red':pct>50?'orange':'green';tb.innerHTML+='<tr class="'+(p.live>0?'active-row':'')+'"><td>'+p.year+(p.endYear>p.year?'–'+p.endYear:'')+'</td><td>'+(p.dep>0?fmt(p.dep)+' ₪':'—')+'</td><td>'+(p.boost>0?fmt(p.boost)+' ₪':'—')+'</td><td>'+((p.donPay||0)>0?fmt(p.donPay)+' ₪':'—')+'</td><td>'+(p.pocketR>0?fmt(p.pocketR)+' ₪':'—')+'</td><td>'+(p.fundW>0?fmt(p.fundW)+' ₪':'—')+'</td><td>'+((p.extraPay||0)>0?fmt(p.extraPay)+' ₪':'—')+'</td><td><span class="badge '+cls+'">'+fmt(tp)+' ₪</span></td><td>'+(p.live>0?p.live+' ילד'+(p.live>1?'ים':''):'—')+'</td></tr>';});}
+  if(tb){tb.innerHTML='';phases.slice(0,16).forEach(p=>{const tp=p.dep+p.boost+p.pocketR+(p.extraPay||0)+(p.donPay||0),pct=maxPocket>0?Math.round(tp/maxPocket*100):0,cls=pct>80?'red':pct>50?'orange':'green';
+    const seg=(v,c)=>v>0&&maxPocket>0?'<i style="width:'+(v/maxPocket*100).toFixed(1)+'%;background:'+c+'"></i>':'';
+    const bar='<div class="pbar">'+seg(p.dep,'#6366f1')+seg(p.boost,'#f97316')+seg(p.donPay||0,'#e6b84a')+seg(p.pocketR,'#1D9E75')+seg(p.extraPay||0,'#94a3b8')+'</div>';
+    tb.innerHTML+='<tr class="'+(p.exm?'exh':(p.live>0?'active-row':''))+'"><td>'+p.year+(p.endYear>p.year?'–'+p.endYear:'')+'</td><td>'+(p.dep>0?fmt(p.dep)+' ₪':'—')+'</td><td>'+(p.boost>0?fmt(p.boost)+' ₪':'—')+'</td><td>'+((p.donPay||0)>0?fmt(p.donPay)+' ₪':'—')+'</td><td>'+(p.pocketR>0?fmt(p.pocketR)+' ₪':'—')+'</td><td>'+(p.fundW>0?fmt(p.fundW)+' ₪':'—')+'</td><td>'+((p.extraPay||0)>0?fmt(p.extraPay)+' ₪':'—')+'</td><td><span class="badge '+cls+'">'+fmt(tp)+' ₪</span></td><td>'+(p.live>0?p.live+' ילד'+(p.live>1?'ים':''):'—')+'</td><td>'+bar+'</td></tr>';});}
 
   const totalGrants=children.reduce((s,c)=>s+c.grant,0),
         totalBoostCost=bTotal*bCount,
@@ -1355,21 +1587,26 @@ function calc(){
           const fp=Math.max(0,c.mr-Math.min(fundDraw,c.mr));
           return s+fp*c.payments; // payments = 100, לא ep
         },0),
-        netTotal=totalDep+totalBoostCost+totalExtraCost+totalDonTotal+totalPocketRep-totalGrants-finalBal,
+        // בתשלום קבוע המענק כבר מקצר את תקופת ההחזר, ולכן סכום ההחזרים מהכיס נלקח ישירות מהחישוב החודשי
+        netTotal=fixed?totalDep+totalBoostCost+totalExtraCost+totalDonTotal+sumLoanPocket-finalBal:totalDep+totalBoostCost+totalExtraCost+totalDonTotal+totalPocketRep-totalGrants-finalBal,
         familyName=(document.getElementById('familyName')||{}).value||'';
 
   let nsHtml=familyName?'<div style="font-size:15px;font-weight:600;margin-bottom:12px;">משפחת '+familyName+'</div>':'';
-  nsHtml+='<div class="summary-row"><span class="s-label">הפקדות לקופה ('+firstLoanMonth+' חודשים × '+fmt(monthly)+' ₪)</span><span>'+fmt(totalDep)+' ₪</span></div>';
+  nsHtml+='<div class="summary-row"><span class="s-label">הפקדות לקופה ('+depMonths+' חודשים × '+fmt(monthly)+' ₪)</span><span>'+fmt(totalDep)+' ₪</span></div>';
   nsHtml+='<div class="summary-row"><span class="s-label">פרעון הלוואת משיאים ('+bCount+' × '+fmt(bTotal)+' ₪)</span><span>'+fmt(totalBoostCost)+' ₪</span></div>';
   if(totalDonTotal>0) nsHtml+='<div class="summary-row"><span class="s-label">תרומות גמח (סך כל היחידות)</span><span>'+fmt(totalDonTotal)+' ₪</span></div>';
   extraLoans.forEach(l=>{nsHtml+='<div class="summary-row"><span class="s-label">פרעון הלוואה נוספת – '+l.name+'</span><span>'+fmt(l.total)+' ₪</span></div>';});
-  // 100 תשלומים מלאים לכל ילד
-  children.forEach(c=>{
-    const fp=Math.max(0,c.mr-Math.min(fundDraw,c.mr));
-    nsHtml+='<div class="summary-row"><span class="s-label">פרעון הלוואת גמח – '+c.name+' ('+c.payments+' × '+fmt(fp)+' ₪)</span><span>'+fmt(fp*c.payments)+' ₪</span></div>';
-  });
-  // מענק – מחילה על התשלומים האחרונים
-  nsHtml+='<div class="summary-row"><span class="s-label">פחות: מענק גמח '+children.filter(c=>c.grant>0).map(c=>'<span class="grant-tag">'+c.name+' '+fmt(c.grant)+'₪</span>').join('')+'</span><span class="s-minus">−'+fmt(totalGrants)+' ₪</span></div>';
+  if(fixed){
+    nsHtml+='<div class="summary-row"><span class="s-label">פרעון הלוואות גמח על חשבונך (תשלום חודשי קבוע '+fmt(fixedPay)+' ₪, אחרי המענק)</span><span>'+fmt(sumLoanPocket)+' ₪</span></div>';
+  } else {
+    // 100 תשלומים מלאים לכל ילד
+    children.forEach(c=>{
+      const fp=Math.max(0,c.mr-Math.min(fundDraw,c.mr));
+      nsHtml+='<div class="summary-row"><span class="s-label">פרעון הלוואת גמח – '+c.name+' ('+c.payments+' × '+fmt(fp)+' ₪)</span><span>'+fmt(fp*c.payments)+' ₪</span></div>';
+    });
+    // מענק – מחילה על התשלומים האחרונים
+    nsHtml+='<div class="summary-row"><span class="s-label">פחות: מענק גמח '+children.filter(c=>c.grant>0).map(c=>'<span class="grant-tag">'+c.name+' '+fmt(c.grant)+'₪</span>').join('')+'</span><span class="s-minus">−'+fmt(totalGrants)+' ₪</span></div>';
+  }
   nsHtml+='<div class="summary-row"><span class="s-label">פחות: נכס קופה שנשאר</span><span class="s-minus">−'+fmt(finalBal)+' ₪</span></div>';
 
   // שורה אחרונה – צבע לפי כיוון
@@ -1474,6 +1711,7 @@ function runCompare() {
     const bChildren = ch.map(c => {
       const loan  = +(document.getElementById('gcl_'+c.id)||{}).value||c.loan;
       const year  = +(document.getElementById('gcy_'+c.id)||{}).value||c.year;
+      const lm    = year===c.year ? c.lm : (year-sYear)*12+1;
       const pmts  = +(document.getElementById('gcp_'+c.id)||{}).value||c.payments;
       const grant = +(document.getElementById('gcg_'+c.id)||{}).value||c.grant;
       const donM  = +(document.getElementById('gcdm_'+c.id)||{}).value||c.donM;
@@ -1484,7 +1722,7 @@ function runCompare() {
       const donRem = donT>0&&donP<donT?donT-donP:0;
       const donML  = donM>0&&donRem>0?Math.ceil(donRem/donM):0;
       bTotalLoans += loan;
-      return {...c, loan, year, payments:pmts, grant, donM, donP, donT, mr, ep, donRem, donML};
+      return {...c, loan, year, lm, payments:pmts, grant, donM, donP, donT, mr, ep, donRem, donML};
     });
     let bTotalPocketRep=0, bTotalGrants=0, bTotalDonCost=0, bTotalDonTotal=0;
     for(let m=1;m<=360;m++){
@@ -1492,7 +1730,7 @@ function runCompare() {
       let donPay=0; bChildren.forEach(c=>{if(c.donM>0&&c.donML>0&&m<=c.donML)donPay+=c.donM;});
       let pocketR=0, live=0;
       bChildren.forEach(c=>{
-        const lm=(c.year-sYear)*12, el=m-lm;
+        const el=m-c.lm;
         if(el>=0&&el<c.ep){pocketR+=c.mr;live++;}
       });
       const tp=pocketR+donPay;
@@ -1552,7 +1790,7 @@ function runCompare() {
   let cNetTotal=0, cMaxPocket=0, cFinalBal=0, cTotalDeposited=0;
   let cBalByYear=[];
   if (activeC) {
-    const cRate    = (+(document.getElementById('cmp-rate').value||7))/100/12;
+    const cRate    = monthlyRate(+(document.getElementById('cmp-rate').value||7));
     const cMonthly = +(document.getElementById('cmp-monthly').value||1200);
     const cOpening = +(document.getElementById('cmp-opening').value||0);
     const cEndYear = +(document.getElementById('cmp-endyear').value||2045);
@@ -1599,8 +1837,7 @@ function runCompare() {
         }
       }
       ch.forEach(c=>{
-        const lm=(c.year-sYear)*12;
-        if(m===lm){
+        if(m===c.lm){
           const withdrawNet = +(document.getElementById('icw_'+c.id)||{}).value||c.loan;
           // כדי לקבל withdrawNet נטו צריך למשוך ברוטו
           const withdrawGross = withdrawNet / (1 - cTaxRate);
@@ -1902,7 +2139,7 @@ function calcPerChildFund(c, sYear) {
   const brate = c.brate || 5.5;
   const bpmts = c.bpmts || 60;
   const loan  = c.loan  || 200000;
-  const rate  = rateY/100/12;
+  const rate  = monthlyRate(rateY);
   const resultId = c.id+'_result';
   const pcTax = (document.getElementById('pcTaxEnabled')?.checked!==false)
     ? (+(document.getElementById('pc-tax-rate')||{}).value||16)/100 : 0;
@@ -1999,6 +2236,8 @@ function saveToStorage() {
       rate:       document.getElementById('rate')?.value||'7',
       taxRate:    document.getElementById('taxRate')?.value||'16',
       taxEnabled: document.getElementById('taxEnabled')?.checked!==false,
+      yieldMode, whenMode, payMode,
+      fixedPay: document.getElementById('fixedPay')?.value||'0',
       boostEnabled: document.getElementById('boostEnabled')?.checked!==false,
       startYear:  document.getElementById('startYear')?.value||'2026',
       monthly:    document.getElementById('monthly')?.value||'1200',
@@ -2041,6 +2280,13 @@ function loadFromStorage() {
     const data = JSON.parse(raw);
     if (!data || !data.children || !data.children.length) return false;
 
+    // שיטות חישוב (נתונים ישנים בלי השדות האלה מקבלים את ברירות המחדל החדשות)
+    yieldMode = data.yieldMode==='nom'?'nom':'eff';
+    whenMode  = data.whenMode==='m'?'m':'y';
+    payMode   = data.payMode==='fixed'?'fixed':'child';
+    const fpEl = document.getElementById('fixedPay');
+    if(fpEl && data.fixedPay!==undefined){ if(+data.fixedPay>+fpEl.max) fpEl.max=data.fixedPay; fpEl.value=data.fixedPay; }
+
     // הגדרות בסיס
     const fields = ['familyName','opening','rate','taxRate','startYear','boostAmt','boostCount','boostRate','boostPayments'];
     fields.forEach(f=>{ const el=document.getElementById(f); if(el&&data[f]!==undefined) el.value=data[f]; });
@@ -2072,11 +2318,12 @@ function clearStorage() {
     localStorage.removeItem('masiim_calc_data');
     document.getElementById('childrenRows').innerHTML='';
     document.getElementById('extraLoanRows').innerHTML='';
-    childCount=0; extraCount=0;
+    childCount=0; extraCount=0; whenMode='y'; payMode='child';
     addChild('יוסף',  160000, 2032, 100,  9600, 160, 8700, 19200);
     addChild('מרים',  200000, 2035, 100, 12000, 200, 5000, 24000);
     addChild('דוד',   200000, 2038, 100, 12000, 200, 2000, 24000);
     wizInit(false);
+    applyModesUI();
     calc();
   }
 }
