@@ -202,6 +202,14 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 .extra-row input:focus { border-color: #1D9E75; }
 .extra-row input[readonly] { background: #f0faf6; color: #0F6E56; font-weight: 600; border-color: #b0ddd0; cursor: default; }
 .child-prog { grid-column: 2 / -1; }
+.child-start { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #666; margin-top: 4px; }
+.child-start input { width: auto !important; min-width: 150px; }
+.child-start .cs-hint { color: #999; font-size: 11px; }
+#panel-c.mm-auto-on .mm-man { display: none !important; }
+#panel-c:not(.mm-auto-on) .mm-aut { display: none !important; }
+#cmp-results > div[style*="grid-template-columns:1fr 1fr 1fr"] > div { min-width: 0; }
+.mm-btn { flex: 1; padding: 10px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; border: none; background: #f0faf6; color: #0F6E56; }
+.mm-btn.on { background: #1D9E75; color: #fff; }
 .prog-btn, .btn-import { font-family: inherit; font-size: 12.5px; font-weight: 600; color: #4f46e5; background: #f0f0ff; border: 1px solid #c9c9f5; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
 .prog-btn:hover, .btn-import:hover { background: #e4e4ff; }
 .btn-import { white-space: nowrap; padding: 10px 16px; font-size: 13px; border-radius: 10px; }
@@ -554,6 +562,7 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   .child-row .child-field:nth-child(2) { width: 38%; margin-left: 0; }
   .child-info { font-size: 11px; line-height: 1.7; margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee; }
   .child-info span { display: block; margin-bottom: 3px; }
+  .child-start { margin-top: 8px; }
 
   /* ===== הוסף ילד ===== */
   .btn-add { font-size: 14px; padding: 12px; }
@@ -724,7 +733,14 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   html[data-theme="dark"] .fut-header span { color: #9aa6c0; }
   html[data-theme="dark"] .fut-row input { background: #141a2b; border-color: #2d3650; color: #e6e9f2; }
   html[data-theme="dark"] .fut-kind { color: #a5b4fc; }
+  html[data-theme="dark"] #cmp-future-note { background: rgba(99,102,241,0.14) !important; border-color: #4b4fa8 !important; color: #a5b4fc !important; }
   html[data-theme="dark"] .child-info { border-top-color: #2d3650; }
+  html[data-theme="dark"] .child-start { color: #9aa6c0; }
+  html[data-theme="dark"] .mm-btn { background: rgba(29,158,117,0.16); color: #4dd9a8; }
+  html[data-theme="dark"] .mm-btn.on { background: #1D9E75; color: #fff; }
+  html[data-theme="dark"] .child-start .cs-hint { color: #7f8aa3; }
+  html[data-theme="dark"] #mkt-auto-info { background: rgba(29,158,117,0.14) !important; border-color: #1d9e75 !important; color: #8fe0c2 !important; }
+  html[data-theme="dark"] #cmp-w-help { color: #9aa6c0 !important; }
   html[data-theme="dark"] .btn-remove { background: rgba(220,38,38,0.18); color: #f87171; }
   html[data-theme="dark"] .btn-remove:hover { background: rgba(220,38,38,0.32); }
   html[data-theme="dark"] .btn-add { background: rgba(29,158,117,0.12); }
@@ -1438,7 +1454,10 @@ function gmParseReport(t){
     const tracks=new Set();
     const re=/\b\d+\s+([^\d₪:]+?)\s+[\d,]+\.\d\d\s*₪/g;let m;
     while((m=re.exec(seg)))tracks.add(m[1].trim());
-    kids.push({name,year:+dt[3],month:+dt[2],units,commit,paid,tracks:[...tracks]});
+    // תחילת תרומה: התאריך המוקדם ביותר בקטע של הילד, מלבד תאריך הייעוד
+    let best=null;
+    (seg.replace(dt[0],'').match(/\d{1,2}\/\d{1,2}\/\d{4}/g)||[]).forEach(x=>{const q=x.split('/'),y=+q[2],mo=+q[1];if(mo<1||mo>12||y<1990||y>2100)return;const key=y*12+mo;if(!best||key<best.key)best={key,str:y+'-'+String(mo).padStart(2,'0')};});
+    kids.push({name,year:+dt[3],month:+dt[2],units,commit,paid,start:best?best.str:'',tracks:[...tracks]});
   });
   return kids;
 }
@@ -1448,10 +1467,10 @@ function gmShowPreview(){
     const known=k.tracks.length&&k.tracks.every(x=>x==='קלאסי');
     const trChip=k.tracks.length?k.tracks.map(x=>'<span class="gm-chip'+(x==='קלאסי'?' ok':'')+'">'+x+(x==='קלאסי'?'':' (תנאים לא ידועים)')+'</span>').join(' '):'<span class="gm-chip">לא זוהה</span>';
     const rem=Math.max(0,k.commit-k.paid);
-    return '<tr><td><input type="checkbox" id="gmK'+i+'" checked></td><td>'+k.name.replace(/</g,'&lt;')+'</td><td>'+String(k.month).padStart(2,'0')+'/'+k.year+'</td><td>'+k.units+'</td><td>'+trChip+'</td><td>'+fmt(k.units*GM_UNIT)+' ₪ <span class="gm-chip">הנחה</span></td><td>'+fmt(rem)+' ₪</td></tr>';
+    return '<tr><td><input type="checkbox" id="gmK'+i+'" checked></td><td>'+k.name.replace(/</g,'&lt;')+'</td><td>'+String(k.month).padStart(2,'0')+'/'+k.year+'</td><td>'+(k.start?k.start.slice(5)+'/'+k.start.slice(0,4):'לא זוהה')+'</td><td>'+k.units+'</td><td>'+trChip+'</td><td>'+fmt(k.units*GM_UNIT)+' ₪ <span class="gm-chip">הנחה</span></td><td>'+fmt(rem)+' ₪</td></tr>';
   }).join('');
   const pv=document.getElementById('gmPreview');
-  pv.innerHTML='<div class="gm-sub" style="margin:0"><b>מה זיהינו בדוח:</b></div><div style="overflow-x:auto"><table class="gm-tbl"><tr><th></th><th>ילד</th><th>תאריך ייעוד</th><th>יחידות</th><th>מסלול</th><th>הלוואה משוערת</th><th>תרומה שנותרה</th></tr>'+rows+'</table></div>'+
+  pv.innerHTML='<div class="gm-sub" style="margin:0"><b>מה זיהינו בדוח:</b></div><div style="overflow-x:auto"><table class="gm-tbl"><tr><th></th><th>ילד</th><th>תאריך ייעוד</th><th>תחילת תרומה</th><th>יחידות</th><th>מסלול</th><th>הלוואה משוערת</th><th>תרומה שנותרה</th></tr>'+rows+'</table></div>'+
     '<div class="gm-radios"><label><input type="radio" name="gmMode" value="replace" checked> החלף את הילדים הקיימים</label><label><input type="radio" name="gmMode" value="add"> הוסף לילדים הקיימים</label></div>'+
     '<div class="gm-note">ההלוואה מחושבת לפי הנחה שכל יחידה היא הלוואה של 40,000 ₪ (4,800 ₪ ליחידה הם 120 תרומות של 40 ₪). בדקו אותה מול הגמח. הדוח לא כולל מספר תשלומי החזר ומענק, ולכן הוזנו 100 תשלומים ומענק של 6% (מסלול קלאסי). אפשר לערוך הכול אחרי ההוספה, או לבחור תוכנית לפי גיל. בדוח עצמו כתוב שייתכנו טעויות ושהקובע הם ספרי הגמח.</div>'+
     '<div class="gm-actions"><button class="gm-primary" onclick="gmImportApply()">הוסף לטבלה</button><button class="gm-secondary" onclick="closeGm()">ביטול</button></div>';
@@ -1468,16 +1487,16 @@ function gmImportApply(){
   if(replace){document.getElementById('childrenRows').innerHTML='';childCount=0;}
   chosen.forEach(k=>{
     const loan=k.units*GM_UNIT,lm=Math.max(1,(k.year-sY)*12+k.month),rem=Math.max(0,k.commit-k.paid);
-    addChild(k.name,loan,whenMode==='m'?lm:k.year,100,Math.round(loan*0.06),rem>0?k.units*40:0,k.paid,k.commit);
+    addChild(k.name,loan,whenMode==='m'?lm:k.year,100,Math.round(loan*0.06),k.units*40,k.paid,k.commit,k.start);
   });
   closeGm();calc();
 }
 
 function loadSampleData(){
   const o=document.getElementById('opening');if(o)o.value=30000;
-  addChild('יוסף',  160000, 2032, 100,  9600, 160, 8700, 19200);
-  addChild('מרים',  200000, 2035, 100, 12000, 200, 5000, 24000);
-  addChild('דוד',   200000, 2038, 100, 12000, 200, 2000, 24000);
+  addChild('יוסף',  160000, 2032, 100,  9600, 160, 8700, 19200, '2021-05');
+  addChild('מרים',  200000, 2035, 100, 12000, 200, 5000, 24000, '2023-08');
+  addChild('דוד',   200000, 2038, 100, 12000, 200, 2000, 24000, '2025-01');
   addExtraLoan('הלוואה מהבנק',50000,4,84,0);
   payMode='fixed';
   const fp=document.getElementById('fixedPay');if(fp)fp.value=1600;
@@ -1593,9 +1612,9 @@ function showLanding(){
   window.scrollTo({top:0, behavior:'instant'});
 }
 
-function addChild(name,loan,year,payments,grant,donM,donP,donT){
+function addChild(name,loan,year,payments,grant,donM,donP,donT,donS){
   if(childCount>=8){alert('מקסימום 8 ילדים');return;}
-  name=name||''; loan=loan||200000; year=year||(whenMode==='m'?(2031-startYearVal())*12+1:2031); payments=payments||100; grant=grant||0; donM=donM||0; donP=donP||0; donT=donT||0;
+  name=name||''; loan=loan||200000; year=year||(whenMode==='m'?(2031-startYearVal())*12+1:2031); payments=payments||100; grant=grant||0; donM=donM||0; donP=donP||0; donT=donT||0; donS=donS||'';
   const id=childCount++;
   const div=document.createElement('div');
   div.className='child-row'; div.id='crow_'+id;
@@ -1610,6 +1629,7 @@ function addChild(name,loan,year,payments,grant,donM,donP,donT){
     '<div class="child-field"><label class="mobile-label">שולם עד היום (₪)</label><input type="number" id="cdp'+id+'" value="'+donP+'" step="500" min="0" placeholder="שולם עד היום (₪)" oninput="updC('+id+');calc()"></div>'+
     '<div class="child-field"><label class="mobile-label">סה״כ תרומה נדרשת (₪)</label><input type="number" id="cdt'+id+'" value="'+donT+'" step="500" min="0" placeholder="סה״כ תרומה נדרשת (₪)" oninput="updC('+id+');calc()"></div>'+
     '<div class="child-info" id="ci'+id+'"></div>'+
+    '<div class="child-start"><label for="cds'+id+'">📅 תחילת תרומה</label><input type="month" id="cds'+id+'" value="'+donS+'" placeholder="2011-01" oninput="calc()"><span class="cs-hint">החודש והשנה שבהם התחלת לתרום לגמח. משמש להשוואה לשוק ההון</span></div>'+
     '<div class="child-prog"><button type="button" class="prog-btn" onclick="openProgramDialog('+id+')">🏛 בחר תוכנית גמח לפי גיל</button></div>';
   document.getElementById('childrenRows').appendChild(div);
   updC(id);
@@ -1755,6 +1775,29 @@ function getFuture(){
   return{oneTime,monthChanges};
 }
 
+// חודש בפורמט YYYY-MM -> אינדקס חודשים יחסית לתחילת החישוב (ינואר של שנת ההתחלה = 1, החודש שלפניו = 0, ולפני כן שלילי)
+function monthIdx(str,sY){const m=/^(\d{4})-(\d{1,2})$/.exec(String(str||'').trim());return m&&+m[2]>=1&&+m[2]<=12?(+m[1]-sY)*12+(+m[2]):null;}
+
+// תרומות שכבר שולמו, לפי תאריכים: מהחודש שבו התחילו לתרום ועד לתחילת החישוב. בלי תאריך התחלה הן נחשבות כאילו שולמו ממש לפני תחילת החישוב
+function pastDonationSchedule(children){
+  const amt={};let minIdx=0,total=0;const undated=[];
+  children.forEach(c=>{
+    if(!(c.donP>0))return;
+    total+=c.donP;
+    const s0=c.donSIdx;
+    if(s0===null||s0===undefined||s0>0){amt[0]=(amt[0]||0)+c.donP;undated.push(c.name);return;}
+    const avail=1-s0;
+    minIdx=Math.min(minIdx,s0);
+    if(c.donM>0){
+      const need=Math.ceil(c.donP/c.donM-1e-9);
+      if(need<=avail){let left=c.donP;for(let i=0;i<need;i++){const a=Math.min(c.donM,left);amt[s0+i]=(amt[s0+i]||0)+a;left-=a;}return;}
+    }
+    const per=c.donP/avail;
+    for(let i=0;i<avail;i++)amt[s0+i]=(amt[s0+i]||0)+per;
+  });
+  return{amt,minIdx,total,undated};
+}
+
 function getChildren(){
   return Array.from(document.querySelectorAll('.child-row')).map(row=>{
     const id=row.id.replace('crow_','');
@@ -1763,7 +1806,8 @@ function getChildren(){
     const loan=+(document.getElementById('cl'+id)||{}).value||0,payments=+(document.getElementById('cp'+id)||{}).value||100,grant=+(document.getElementById('cg'+id)||{}).value||0,name=(document.getElementById('cn'+id)||{}).value||('ילד '+(+id+1)),donM=+(document.getElementById('cdm'+id)||{}).value||0,donP=+(document.getElementById('cdp'+id)||{}).value||0,donT=+(document.getElementById('cdt'+id)||{}).value||0;
     const mr=loan>0?loan/payments:0,ep=loan>0?Math.max(1,Math.round((loan-grant)/mr)):0;
     const donRem=donT>0&&donP<donT?donT-donP:0,donML=donM>0&&donRem>0?Math.ceil(donRem/donM):0;
-    return{id,name,loan,year,lm,payments,grant,mr,ep,donM,donP,donT,donRem,donML};
+    const donS=(document.getElementById('cds'+id)||{}).value||'';
+    return{id,name,loan,year,lm,payments,grant,mr,ep,donM,donP,donT,donRem,donML,donS,donSIdx:monthIdx(donS,sY)};
   }).filter(c=>c.loan>0);
 }
 
@@ -1781,15 +1825,16 @@ function getExtraLoans(){
 function runEngine(P){
   const {opening,monthly,rateM,fundDraw,taxRate,sYear,children,extraLoans,fixed,fixedPay}=P,oneTime=P.oneTime||[],monthChanges=P.monthChanges||[];
   const firstLoanMonth=Math.min(...children.map(c=>c.lm));
+  const z=()=>new Array(361).fill(0),fl={dep:z(),one:z(),don:z(),pk:z(),loanPay:z(),loanIn:z()};
   let balance=opening,balByYear=[],maxPocket=0,totalDep=0,totalOneTime=0,totalLoanIn=0,totalTaxPaid=0,sumLoanPocket=0,exhaust=null,phases=[],lastKey=null;
   for(let m=1;m<=360;m++){
     const year=sYear+Math.floor((m-1)/12);
-    extraLoans.forEach(l=>{if(m===l.lm){balance+=l.amt;totalLoanIn+=l.amt;}});
-    oneTime.forEach(o=>{if(m===o.lm){balance+=o.amt;totalOneTime+=o.amt;}});
+    extraLoans.forEach(l=>{if(m===l.lm){balance+=l.amt;totalLoanIn+=l.amt;fl.loanIn[m]+=l.amt;}});
+    oneTime.forEach(o=>{if(m===o.lm){balance+=o.amt;totalOneTime+=o.amt;fl.one[m]+=o.amt;}});
     let mo=monthly;monthChanges.forEach(c=>{if(m>=c.lm)mo=c.amt;});
     balance*=(1+rateM);
     const preLoan=m<firstLoanMonth;
-    if(preLoan){balance+=mo;totalDep+=mo;}
+    if(preLoan){balance+=mo;totalDep+=mo;fl.dep[m]=mo;}
     let loanPay=0;extraLoans.forEach(l=>{if(m>=l.lm&&m<l.lm+l.pmts)loanPay+=l.mp;});
     let donPay=0;children.forEach(c=>{if(c.donM>0&&c.donML>0&&m<=c.donML)donPay+=c.donM;});
     let fundW=0,pocketR=0,live=0,F=0,exm=false;
@@ -1810,7 +1855,9 @@ function runEngine(P){
     }
     balance-=fundW;
     if(!fixed&&live&&balance<-0.5){exm=true;if(exhaust===null)exhaust=m;}
-    sumLoanPocket+=pocketR;
+    sumLoanPocket+=pocketR;fl.pk[m]=pocketR;fl.loanPay[m]=loanPay;
+    // בתזרים לשוק ההון התרומה האחרונה של כל ילד היא רק מה שנותר, כדי שהסך יהיה בדיוק מה שנדרש
+    let donEx=0;children.forEach(c=>{if(c.donM>0&&c.donML>0&&m<=c.donML)donEx+=Math.min(c.donM,Math.max(0,(c.donRem===undefined?Infinity:c.donRem)-c.donM*(m-1)));});fl.don[m]=donEx;
     const dep=preLoan?mo:0,tp=dep+pocketR+loanPay+donPay;
     if(tp>maxPocket)maxPocket=tp;
     const key=(preLoan?'pre'+Math.round(dep):'post')+'_'+live+'_'+Math.round(loanPay)+'_'+Math.round(donPay)+(fixed?'_'+Math.round(pocketR)+'_'+(exm?1:0):'');
@@ -1818,7 +1865,7 @@ function runEngine(P){
     else phases[phases.length-1].endYear=year;
     if(m%12===0)balByYear.push({year,bal:Math.round(balance)});
   }
-  return{balByYear,maxPocket,totalDep,totalOneTime,totalLoanIn,totalTaxPaid,phases,sumLoanPocket,exhaust,firstLoanMonth};
+  return{balByYear,maxPocket,totalDep,totalOneTime,totalLoanIn,totalTaxPaid,phases,sumLoanPocket,exhaust,firstLoanMonth,flows:fl};
 }
 
 function buildEngineParams(){
@@ -1919,10 +1966,11 @@ function calc(){
           return s+fp*c.payments; // payments = 100, לא ep
         },0),
         // בתשלום קבוע המענק כבר מקצר את תקופת ההחזר, ולכן סכום ההחזרים מהכיס נלקח ישירות מהחישוב החודשי
-        netTotal=fixed?totalDep+totalOneTime+totalExtraCost+totalDonTotal+sumLoanPocket-finalBal:totalDep+totalOneTime+totalExtraCost+totalDonTotal+totalPocketRep-totalGrants-finalBal,
+        netTotal=fixed?opening+totalDep+totalOneTime+totalExtraCost+totalDonTotal+sumLoanPocket-finalBal:opening+totalDep+totalOneTime+totalExtraCost+totalDonTotal+totalPocketRep-totalGrants-finalBal,
         familyName=(document.getElementById('familyName')||{}).value||'';
 
   let nsHtml=familyName?'<div style="font-size:15px;font-weight:600;margin-bottom:12px;">משפחת '+familyName+'</div>':'';
+  if(opening>0)nsHtml+='<div class="summary-row"><span class="s-label">סכום פתיחה לקופה</span><span>'+fmt(opening)+' ₪</span></div>';
   nsHtml+='<div class="summary-row"><span class="s-label">הפקדות לקופה ('+depMonths+' חודשים'+(fut.monthChanges.length?', כולל שינויים עתידיים':' × '+fmt(monthly)+' ₪')+')</span><span>'+fmt(totalDep)+' ₪</span></div>';
   fut.oneTime.forEach(o=>{nsHtml+='<div class="summary-row"><span class="s-label">הפקדה חד-פעמית ('+monthLabel(o.lm,sYear)+')</span><span>'+fmt(o.amt)+' ₪</span></div>';});
   if(totalDonTotal>0) nsHtml+='<div class="summary-row"><span class="s-label">תרומות גמח (סך כל היחידות)</span><span>'+fmt(totalDonTotal)+' ₪</span></div>';
@@ -1955,7 +2003,10 @@ function calc(){
   chartInstance=new Chart(document.getElementById('balanceChart'),{type:'line',data:{labels,datasets:[{label:'יתרה (K ₪)',data,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.08)',fill:true,tension:0.35,pointRadius:2,borderWidth:2.5},{label:'אפס',data:data.map(()=>0),borderColor:'rgba(220,38,38,0.35)',borderDash:[5,5],borderWidth:1.5,pointRadius:0,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label==='אפס'?'':ctx.parsed.y.toLocaleString()+'K ₪'}}},scales:{x:{ticks:{color:'#999',autoSkip:true,maxTicksLimit:14},grid:{color:chartGrid()}},y:{ticks:{color:'#999',callback:v=>v+'K'},grid:{color:chartGrid()}}}}});
 
   // שמור תוצאות למסלול א
-  window.trackA = { netTotal, finalBal, maxPocket, totalLoans: children.reduce((s,c)=>s+c.loan,0), balByYear, phases };
+  window.trackA = { netTotal, finalBal, maxPocket, totalLoans: children.reduce((s,c)=>s+c.loan,0), balByYear, phases,
+    gross: netTotal+finalBal, opening, flows: eng.flows, past: pastDonationSchedule(children), sYear,
+    mEnd: Math.min(360,Math.max(12,(endYear-sYear+1)*12)),
+    kids: children.map(c=>({id:c.id,name:c.name,lm:c.lm,year:c.year,loan:c.loan})) };
 
   // שמור ל-localStorage
   saveToStorage();
@@ -1997,8 +2048,18 @@ function showCompare() {
     row.innerHTML =
       '<div style="font-size:13px;font-weight:600;color:#1D9E75;margin-bottom:6px;">'+c.name+' ('+c.year+')</div>'+
       '<label style="font-size:11px;font-weight:600;color:#888;display:block;margin-bottom:3px;">סכום משיכה בחתונה (₪)</label>'+
-      '<input type="number" id="icw_'+c.id+'" value="'+c.loan+'" step="10000" oninput="runCompare()" style="padding:7px 9px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit;width:100%;">';
+      '<input type="number" id="icw_'+c.id+'" value="'+c.loan+'" step="10000" oninput="this.dataset.manual=\'1\';runCompare()" style="padding:7px 9px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit;width:100%;">';
     document.getElementById('cmp-invest-rows').appendChild(row);
+  });
+  // משיכות בקופה לכל ילד (במצב אוטומטי)
+  document.getElementById('cmp-pc-auto-rows').innerHTML = '';
+  ch.forEach(c => {
+    const row = document.createElement('div');
+    row.style.cssText = 'background:#fafafa;border-radius:8px;padding:10px 12px;border:1px solid #eee;margin-bottom:8px;';
+    row.innerHTML =
+    '<div style="font-size:13px;font-weight:600;color:#1D9E75;margin-bottom:6px;">'+c.name+' ('+c.year+')</div>'+
+    '<input type="number" id="icp_'+c.id+'" value="0" step="10000" oninput="this.dataset.manual=\'1\';runCompare()" style="padding:7px 9px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit;width:100%;">';
+    document.getElementById('cmp-pc-auto-rows').appendChild(row);
   });
 
   document.getElementById('page-calc').style.display='none';
@@ -2021,6 +2082,7 @@ function runCompare() {
   const activeA = document.getElementById('chk-a').checked;
   const activeB = document.getElementById('chk-b').checked;
   const activeC = document.getElementById('chk-c').checked;
+  const auto = window.mktAuto !== false && !!trackA.flows;
 
   // עדכן תצוגת בוסט להשקעה
   const cba=+(document.getElementById('cmp-boost-amt')||{}).value||0;
@@ -2079,23 +2141,25 @@ function runCompare() {
   }
 
   // ===== מסלול ד – קופה לכל ילד =====
-  let dNetTotal=0, dMaxPocket=0, dFinalBal=0, dTotalLoans=0;
+  let dNetTotal=0, dMaxPocket=0, dFinalBal=0, dTotalLoans=0, dGross=0, dReceived=0;
   let dBalByYear=[];
   const isPerChild = window.investMode === 'perchild';
-  if (activeC && isPerChild) {
+  if (activeC && isPerChild && !auto) {
     buildPerChildRows(ch, sYear);
     const pcCh = getPcChildren();
     let totalNet=0, totalDeposited=0, totalBoostCost=0, maxMonthly=0, totalShortfall=0;
     pcCh.forEach(c => {
       const res = calcPerChildFund(c, sYear);
       totalNet        += res.netBal;
+      dReceived       += res.actualNet;
       totalDeposited  += res.totalDeposited;
       totalBoostCost  += res.totalBoostCost;
       totalShortfall  += res.shortfall;
       if(res.bMp > maxMonthly) maxMonthly = res.bMp;
     });
-    dNetTotal   = totalDeposited;
+    dGross      = totalDeposited;
     dFinalBal   = totalNet;
+    dNetTotal   = totalDeposited - totalNet;
     dMaxPocket  = maxMonthly;
     dTotalLoans = 0;
     // בנה ציר זמן שנתי מלא – מציג חיסרון כמינוס
@@ -2118,9 +2182,9 @@ function runCompare() {
     }
     window.dShortfall = totalShortfall;
   }
-  let cNetTotal=0, cMaxPocket=0, cFinalBal=0, cTotalDeposited=0;
+  let cNetTotal=0, cMaxPocket=0, cFinalBal=0, cTotalDeposited=0, cGross=0, cReceived=0;
   let cBalByYear=[];
-  if (activeC) {
+  if (activeC && !auto && !isPerChild) {
     const cRate    = monthlyRate(+(document.getElementById('cmp-rate').value||7));
     const cMonthly = +(document.getElementById('cmp-monthly').value||1200);
     const cOpening = +(document.getElementById('cmp-opening').value||0);
@@ -2135,6 +2199,9 @@ function runCompare() {
     let cBalance = cOpening;
     cTotalDeposited = cOpening;
     let cBoostIn = 0;
+    // שינויים עתידיים מהמחשבון חלים גם כאן: הפקדה חד-פעמית, ושינוי בהפקדה החודשית (שממשיכה עד שנת הסיום)
+    const cFut = getFuture();
+    let cOneIn = 0, cMonthlyTotal = 0, cMaxMo = cEndMonth>0 ? cMonthly : 0;
     let cWarnings = [];
 
     for(let m=1;m<=Math.max(cEndMonth+60, 360);m++){
@@ -2142,11 +2209,13 @@ function runCompare() {
 
       // בוסט נכנס לקופה (פעימה אחת בחודש 7)
       if(cBoostAmt>0 && m===7){ cBalance+=cBoostAmt; cBoostIn+=cBoostAmt; }
+      cFut.oneTime.forEach(o=>{ if(m===o.lm){ cBalance+=o.amt; cOneIn+=o.amt; } });
+      let cMo = cMonthly; cFut.monthChanges.forEach(c=>{ if(m>=c.lm) cMo=c.amt; });
 
       cBalance *= (1+cRate);
 
       // הפקדה עד שנת סיום
-      if(m<=cEndMonth){ cBalance+=cMonthly; cTotalDeposited+=cMonthly; }
+      if(m<=cEndMonth){ cBalance+=cMo; cTotalDeposited+=cMo; cMonthlyTotal+=cMo; if(cMo>cMaxMo)cMaxMo=cMo; }
 
       // פרעון בוסט מהכיס (לא מהקופה)
       const cBoostPay = (cBoostAmt>0 && m>=7 && m<=7+cBoostPmts-1) ? cBoostMp : 0;
@@ -2175,6 +2244,7 @@ function runCompare() {
           if(cBalance < withdrawGross){
             cWarnings.push('⚠️ אין מספיק כסף בחתונת '+c.name+' ('+c.year+') – חסר '+fmt(withdrawGross-Math.max(0,cBalance))+' ₪'+(cTaxEnabled&&cTaxRate>0?' (כולל מס '+Math.round(cTaxRate*100)+'%)':''));
           }
+          cReceived += Math.min(Math.max(0,cBalance), withdrawGross) * (1 - cTaxRate);
           cBalance -= withdrawGross;
         }
       });
@@ -2183,20 +2253,51 @@ function runCompare() {
     }
 
     cFinalBal = cBalByYear[cBalByYear.length-1]?.bal||0;
-    cTotalDeposited += cBoostIn;
+    cTotalDeposited += cBoostIn + cOneIn;
     const totalBoostCostC = cBoostMp * cBoostPmts;
-    cNetTotal = (cEndMonth * cMonthly) + cOpening + totalBoostCostC - Math.max(0, cFinalBal);
-    cMaxPocket = cMonthly + (cBoostMp>0 ? cBoostMp : 0);
+    cNetTotal = cMonthlyTotal + cOneIn + cOpening + totalBoostCostC - Math.max(0, cFinalBal);
+    cGross = cMonthlyTotal + cOneIn + cOpening + totalBoostCostC;
+    cMaxPocket = cMaxMo + (cBoostMp>0 ? cBoostMp : 0);
+    const fn = document.getElementById('cmp-future-note');
+    if(fn){
+      const parts = [];
+      cFut.oneTime.forEach(o=>parts.push('הפקדה חד-פעמית '+fmt(o.amt)+' ₪ ('+monthLabel(o.lm,sYear)+')'));
+      cFut.monthChanges.forEach(c=>parts.push('הפקדה חודשית '+fmt(c.amt)+' ₪ מ-'+monthLabel(c.lm,sYear)));
+      fn.style.display = parts.length ? 'block' : 'none';
+      fn.textContent = parts.length ? '💡 כולל שינויים עתידיים מהמחשבון: '+parts.join(' · ')+'. אפשר לשנות אותם בשלב 2 של המחשבון.' : '';
+    }
     window.cWarnings = cWarnings;
+  }
+
+  // ===== שוק ההון במצב אוטומטי: אותו כסף שיוצא מהכיס במחשבון =====
+  const infoEl = document.getElementById('mkt-auto-info');
+  if (auto && activeC) {
+    const pcm = isPerChild;
+    const rateM = monthlyRate(+(((document.getElementById(pcm?'pc-auto-rate':'cmp-rate')||{}).value)||7));
+    const taxOn = (document.getElementById(pcm?'pcTaxEnabled':'cmpTaxEnabled')||{}).checked !== false;
+    const tax = taxOn ? (+(((document.getElementById(pcm?'pc-tax-rate':'cmp-tax-rate')||{}).value)||16))/100 : 0;
+    const w = {};
+    ch.forEach(c => { const el = document.getElementById((pcm?'icp_':'icw_')+c.id); if (el && el.dataset.manual === '1') w[c.id] = Math.max(0, +el.value || 0); });
+    const res = simMarketAuto(trackA, {rateM, tax, perChild: pcm, w});
+    ch.forEach(c => { const el = document.getElementById((pcm?'icp_':'icw_')+c.id); if (el && el.dataset.manual !== '1' && document.activeElement !== el) el.value = res.defaults[c.id] !== undefined ? res.defaults[c.id] : 0; });
+    if (pcm) {
+      dGross = res.gross; dFinalBal = res.asset; dNetTotal = res.net; dMaxPocket = res.peak; dReceived = res.received; dBalByYear = res.balByYear;
+      window.dShortfall = res.shortfall;
+    } else {
+      cGross = res.gross; cFinalBal = res.asset; cNetTotal = res.net; cMaxPocket = res.peak; cReceived = res.received; cBalByYear = res.balByYear;
+      window.cWarnings = res.warnings;
+    }
+    if (infoEl) infoEl.innerHTML = mktAutoInfo(trackA);
+    const fn = document.getElementById('cmp-future-note'); if (fn) fn.style.display = 'none';
   }
 
   // ===== טבלת השוואה =====
   const aData = trackA;
   const cols = [];
-  if(activeA) cols.push({name:'גמח + השקעה',      color:'#1D9E75', net:aData.netTotal||0, asset:aData.finalBal||0, peak:aData.maxPocket||0, loans:aData.totalLoans||0, bal:aData.balByYear||[]});
-  if(activeB) cols.push({name:'גמח בלבד',          color:'#e6b84a', net:bNetTotal, asset:bFinalBal, peak:bMaxPocket, loans:bTotalLoans, bal:bBalByYear});
-  if(activeC && !isPerChild) cols.push({name:'השקעה – קופה משפחתית', color:'#6366f1', net:cNetTotal, asset:cFinalBal, peak:cMaxPocket, loans:0, bal:cBalByYear});
-  if(activeC && isPerChild)  cols.push({name:'השקעה – קופה לכל ילד', color:'#8b5cf6', net:dNetTotal, asset:dFinalBal, peak:dMaxPocket, loans:0, bal:[]});
+  if(activeA) cols.push({name:'גמח + השקעה',      color:'#1D9E75', gross:aData.gross||0, net:aData.netTotal||0, asset:aData.finalBal||0, peak:aData.maxPocket||0, received:aData.totalLoans||0, bal:aData.balByYear||[]});
+  if(activeB) cols.push({name:'גמח בלבד',          color:'#e6b84a', gross:bNetTotal, net:bNetTotal, asset:bFinalBal, peak:bMaxPocket, received:bTotalLoans, bal:bBalByYear});
+  if(activeC && !isPerChild) cols.push({name:'השקעה – קופה משפחתית', color:'#6366f1', gross:cGross, net:cNetTotal, asset:cFinalBal, peak:cMaxPocket, received:cReceived, bal:cBalByYear});
+  if(activeC && isPerChild)  cols.push({name:'השקעה – קופה לכל ילד', color:'#8b5cf6', gross:dGross, net:dNetTotal, asset:dFinalBal, peak:dMaxPocket, received:dReceived, bal:auto?dBalByYear:[]});
 
   if(!cols.length){document.getElementById('cmp-results').innerHTML='<p style="color:#aaa;text-align:center;padding:20px;">בחר לפחות מסלול אחד להשוואה</p>';return;}
 
@@ -2216,42 +2317,26 @@ function runCompare() {
     warningsHtml+='</div>';
   }
   let tbl='';
-
-  // חלק א – עלויות
-  tbl+='<div style="font-size:13px;font-weight:600;color:#555;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #eee;">💸 סה"כ תשלומים</div>';
-  tbl+='<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px;"><thead><tr><th style="text-align:right;padding:8px;border-bottom:2px solid #eee;color:#888;font-size:12px;">קריטריון</th>';
+  tbl+='<div style="font-size:13px;font-weight:600;color:#555;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #eee;">💰 כמה יוצא מהכיס ומה מקבלים</div>';
+  tbl+='<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px;"><thead><tr><th style="text-align:right;padding:8px;border-bottom:2px solid #eee;color:#888;font-size:12px;">קריטריון</th>';
   cols.forEach(c=>{tbl+='<th style="text-align:center;padding:8px;border-bottom:2px solid '+c.color+';color:'+c.color+';font-size:14px;">'+c.name+'</th>';});
   tbl+='</tr></thead><tbody>';
   const costRows=[
-    {label:'סה"כ תשלומים לאורך השנים', key:'net', fmt:v=>fmt(v)+' ₪', best:'min'},
+    {label:'כמה יצא מהכיס בסך הכל', key:'gross', fmt:v=>fmt(v)+' ₪', best:'min'},
+    {label:'מה נשאר בקופה בסוף', key:'asset', fmt:v=>fmt(v)+' ₪', best:'max'},
+    {label:'עלות נטו (יצא מהכיס פחות מה שנשאר)', key:'net', fmt:v=>fmt(v)+' ₪', best:'min', strong:true},
+    {label:'כסף שקיבלו הילדים בחתונות', key:'received', fmt:v=>fmt(v)+' ₪', best:'max'},
     {label:'שיא עומס חודשי', key:'peak', fmt:v=>fmt(v)+' ₪', best:'min'},
-    {label:'סה"כ הלוואות שהתקבלו', key:'loans', fmt:v=>fmt(v)+' ₪', best:'max'},
   ];
   costRows.forEach(r=>{
     const vals=cols.map(c=>c[r.key]);
     const best=r.best==='min'?Math.min(...vals):Math.max(...vals);
-    tbl+='<tr><td style="padding:9px 8px;border-bottom:1px solid #f5f5f5;color:#555;font-weight:500;">'+r.label+'</td>';
-    cols.forEach((c,i)=>{const isBest=vals[i]===best&&vals.filter(v=>v===best).length<cols.length;tbl+='<td style="text-align:center;padding:9px 8px;border-bottom:1px solid #f5f5f5;font-weight:'+(isBest?700:400)+';color:'+(isBest?c.color:'#1a1a2e')+';background:'+(isBest?'rgba('+hexToRgb(c.color)+',0.07)':'')+'">'+r.fmt(vals[i])+(isBest?' ✓':'')+'</td>';});
+    tbl+='<tr><td style="padding:9px 8px;border-bottom:1px solid #f5f5f5;color:#555;font-weight:'+(r.strong?700:500)+';">'+r.label+'</td>';
+    cols.forEach((c,i)=>{const isBest=vals[i]===best&&vals.filter(v=>v===best).length<cols.length;tbl+='<td style="text-align:center;padding:9px 8px;border-bottom:1px solid #f5f5f5;font-weight:'+(isBest||r.strong?700:400)+';color:'+(isBest?c.color:'#1a1a2e')+';background:'+(isBest?'rgba('+hexToRgb(c.color)+',0.07)':'')+'">'+r.fmt(vals[i])+(isBest?' ✓':'')+'</td>';});
     tbl+='</tr>';
   });
   tbl+='</tbody></table>';
-
-  // חלק ב – נכסים
-  tbl+='<div style="font-size:13px;font-weight:600;color:#555;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #eee;">📦 יתרת סיום</div>';
-  tbl+='<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px;"><thead><tr><th style="text-align:right;padding:8px;border-bottom:2px solid #eee;color:#888;font-size:12px;">קריטריון</th>';
-  cols.forEach(c=>{tbl+='<th style="text-align:center;padding:8px;border-bottom:2px solid '+c.color+';color:'+c.color+';font-size:14px;">'+c.name+'</th>';});
-  tbl+='</tr></thead><tbody>';
-  const assetRows=[
-    {label:'יתרת סיום', key:'asset', fmt:v=>fmt(v/1000)+'K ₪', best:'max'},
-  ];
-  assetRows.forEach(r=>{
-    const vals=cols.map(c=>c[r.key]);
-    const best=Math.max(...vals);
-    tbl+='<tr><td style="padding:9px 8px;border-bottom:1px solid #f5f5f5;color:#555;font-weight:500;">'+r.label+'</td>';
-    cols.forEach((c,i)=>{const isBest=vals[i]===best&&vals.filter(v=>v===best).length<cols.length;tbl+='<td style="text-align:center;padding:9px 8px;border-bottom:1px solid #f5f5f5;font-weight:'+(isBest?700:400)+';color:'+(isBest?c.color:'#1a1a2e')+';background:'+(isBest?'rgba('+hexToRgb(c.color)+',0.07)':'')+'">'+r.fmt(vals[i])+(isBest?' ✓':'')+'</td>';});
-    tbl+='</tr>';
-  });
-  tbl+='</tbody></table>';
+  tbl+='<div style="font-size:11.5px;color:#888;margin:0 0 20px;line-height:1.7;">"כסף שקיבלו הילדים" הוא סך ההלוואות בגמח, או הסכומים שנמשכו מהתיק בשוק ההון. כך אפשר לראות מה כל מסלול נתן בעד הכסף שיצא מהכיס, ולא רק מה הוא עלה.</div>';
 
   // גרפים
   let chartsHtml=`
@@ -2261,7 +2346,7 @@ function runCompare() {
         <div style="height:220px;"><canvas id="cmpChart1"></canvas></div>
       </div>
       <div style="background:#fff;border-radius:12px;padding:16px;border:1px solid #e8eaed;">
-        <div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">סה"כ תשלומים (K ₪)</div>
+        <div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">יצא מהכיס בסך הכל (K ₪)</div>
         <div style="height:220px;"><canvas id="cmpChart2"></canvas></div>
       </div>
       <div style="background:#fff;border-radius:12px;padding:16px;border:1px solid #e8eaed;">
@@ -2306,7 +2391,7 @@ function runCompare() {
     // גרף 2 – סה"כ תשלומים
     cCharts.c2=new Chart(document.getElementById('cmpChart2'),{type:'bar',data:{
       labels:cols.map(c=>c.name),
-      datasets:[{label:'סה"כ תשלומים',backgroundColor:cols.map(c=>c.color+'cc'),borderColor:cols.map(c=>c.color),borderWidth:1.5,borderRadius:6,data:cols.map(c=>Math.round(c.net/1000))}]
+      datasets:[{label:'יצא מהכיס',backgroundColor:cols.map(c=>c.color+'cc'),borderColor:cols.map(c=>c.color),borderWidth:1.5,borderRadius:6,data:cols.map(c=>Math.round(c.gross/1000))}]
     },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.parsed.y.toLocaleString()+'K ₪'}}},scales:{x:{ticks:{color:'#999'},grid:{display:false}},y:{ticks:{color:'#999',callback:v=>v+'K'},grid:{color:chartGrid()}}}}});
 
     // גרף 3 – יתרת סיום
@@ -2315,6 +2400,79 @@ function runCompare() {
       datasets:[{label:'יתרת סיום',backgroundColor:cols.map(c=>c.color+'cc'),borderColor:cols.map(c=>c.color),borderWidth:1.5,borderRadius:6,data:cols.map(c=>Math.round(c.asset/1000))}]
     },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.parsed.y.toLocaleString()+'K ₪'}}},scales:{x:{ticks:{color:'#999'},grid:{display:false}},y:{ticks:{color:'#999',callback:v=>v+'K'},grid:{color:chartGrid()},afterDataLimits(scale){if(scale.min>0)scale.min=0;}}}}});
   },50);
+}
+
+window.mktAuto = true;
+function setMktMode(mode){
+  window.mktAuto = mode !== 'manual';
+  const a = window.mktAuto;
+  document.getElementById('panel-c').classList.toggle('mm-auto-on', a);
+  document.getElementById('mm-auto').classList.toggle('on', a);
+  document.getElementById('mm-manual').classList.toggle('on', !a);
+  resetWithdrawals();
+}
+function resetWithdrawals(){
+  document.querySelectorAll('[id^="icw_"],[id^="icp_"]').forEach(e=>{delete e.dataset.manual;});
+  runCompare();
+}
+const escH = t => String(t).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+
+function mktAutoInfo(A){
+  const sum = a => { let t=0; for(let m=1;m<=A.mEnd;m++) t += a[m]||0; return t; };
+  const f=A.flows, dep=sum(f.dep), one=sum(f.one), don=sum(f.don), pk=sum(f.pk), lp=sum(f.loanPay), li=sum(f.loanIn);
+  const L=['<b>⚡ שוק ההון מקבל אוטומטית את אותו כסף שיוצא מהכיס במחשבון, באותם חודשים:</b>'];
+  if(A.opening>0) L.push('• סכום פתיחה: '+fmt(A.opening)+' ₪');
+  if(dep>0) L.push('• הפקדות לקופה (עד החתונה הראשונה): '+fmt(dep)+' ₪');
+  if(one>0) L.push('• הפקדות חד-פעמיות: '+fmt(one)+' ₪');
+  if(A.past.total>0||don>0) L.push('• תרומות לגמח: '+fmt(A.past.total)+' ₪ ששולמו עד היום (לפי תאריכי ההתחלה) ועוד '+fmt(don)+' ₪ בהמשך');
+  if(pk>0) L.push('• החזרי הלוואות הגמח מהכיס: '+fmt(pk)+' ₪. בשוק ההון אין הלוואה, ולכן הכסף הזה מושקע');
+  if(lp>0) L.push('• הלוואות נוספות: '+fmt(li)+' ₪ נכנסים לתיק, וההחזר שלהן ('+fmt(lp)+' ₪) יוצא מהכיס ואינו מושקע');
+  if(A.past.undated.length) L.push('<span style="color:#BA7517;">⚠️ אין תאריך תחילת תרומה עבור '+A.past.undated.map(escH).join(', ')+'. התרומות ששולמו עד היום חושבו כאילו שולמו ממש לפני תחילת החישוב, ולכן הן לא צמחו. אפשר להוסיף תאריך בשלב 1 של המחשבון.</span>');
+  return L.join('<br>');
+}
+
+// שוק ההון: מקבל את אותה זרימת כסף מהכיס כמו מסלול "גמח + השקעה", באותם חודשים.
+// הלוואות נוספות נכנסות לתיק כקרן והחזרן יוצא מהכיס בלי להיות מושקע. בחתונות נמשך סכום נטו, אחרי מס.
+function simMarketAuto(A, o){
+  const r=o.rateM, t=Math.min(0.9,Math.max(0,o.tax||0)), fl=A.flows, past=A.past, mEnd=A.mEnd, sYear=A.sYear, kids=A.kids, K=kids.length, pc=!!o.perChild, W=o.w||{};
+  const out={gross:0,asset:0,net:0,received:0,balByYear:[],defaults:{},warnings:[],shortfall:0,peak:A.maxPocket};
+  if(!K) return out;
+  const pots=pc?kids.map(()=>0):[0]; let resid=0, gross=A.opening||0, received=0, shortfall=0, defFam=0;
+  const addPot=(amt,m)=>{
+    if(!amt) return;
+    if(!pc){ pots[0]+=amt; return; }
+    const u=[]; kids.forEach((k,i)=>{ if(m<=0||k.lm>=m) u.push(i); });
+    if(!u.length){ resid+=amt; return; }
+    u.forEach(i=>{ pots[i]+=amt/u.length; });
+  };
+  const grow=()=>{ for(let i=0;i<pots.length;i++) pots[i]*=1+r; resid*=1+r; };
+  const total=()=>pots.reduce((a,b)=>a+b,0)+resid;
+  // תרומות שכבר שולמו, לפי תאריך
+  for(let idx=past.minIdx; idx<=0; idx++){ grow(); const a=past.amt[idx]||0; if(a){ gross+=a; addPot(a,idx); } }
+  addPot(A.opening||0,0);
+  for(let m=1; m<=mEnd; m++){
+    const one=fl.one[m]||0;
+    addPot(one+(fl.loanIn[m]||0), m); gross+=one;
+    grow();
+    const post=(fl.dep[m]||0)+(fl.don[m]||0)+(fl.pk[m]||0);
+    addPot(post, m); gross+=post+(fl.loanPay[m]||0);
+    // ברירת המחדל בקופה משפחתית: בכל חתונה, חלק שווה ממה שנצבר באותו רגע (אחרי מס), מחולק בין הילדים שעוד לא נישאו
+    if(!pc && kids.some(k=>k.lm===m)){ const left=kids.filter(k=>k.lm>=m).length; defFam=Math.max(0,Math.floor(pots[0]*(1-t)/left/1000)*1000); }
+    kids.forEach((k,i)=>{
+      if(k.lm!==m) return;
+      const idxPot=pc?i:0;
+      const def=pc?Math.max(0,Math.floor(pots[idxPot]*(1-t)/1000)*1000):defFam;
+      out.defaults[k.id]=def;
+      const net=(k.id in W)?W[k.id]:def, need=net/(1-t), avail=Math.max(0,pots[idxPot]);
+      if(avail+1e-6<need){
+        out.warnings.push('⚠️ אין מספיק כסף בחתונת '+escH(k.name)+' ('+k.year+') – חסר '+fmt(need-avail)+' ₪'+(t>0?' (כולל מס '+Math.round(t*100)+'%)':''));
+        shortfall+=need-avail; received+=avail*(1-t); pots[idxPot]=0;
+      } else { pots[idxPot]-=need; received+=net; }
+    });
+    if(m%12===0) out.balByYear.push({year:sYear+Math.floor((m-1)/12), bal:Math.max(0,Math.round(total()))});
+  }
+  out.gross=gross; out.asset=Math.max(0,total()); out.net=gross-out.asset; out.received=received; out.shortfall=shortfall;
+  return out;
 }
 
 function updateFundDrawNote() {
@@ -2573,7 +2731,8 @@ function saveToStorage() {
           grant: document.getElementById('cg'+id)?.value||'',
           donM: document.getElementById('cdm'+id)?.value||'',
           donP: document.getElementById('cdp'+id)?.value||'',
-          donT: document.getElementById('cdt'+id)?.value||''
+          donT: document.getElementById('cdt'+id)?.value||'',
+          donS: document.getElementById('cds'+id)?.value||''
         };
       }),
       future: Array.from(document.querySelectorAll('.fut-row')).map(r=>{const id=r.id.replace('frow_','');return{k:r.dataset.kind,amt:document.getElementById('fa'+id)?.value||'0',off:document.getElementById('fs'+id)?.value||'0'};}),
@@ -2620,7 +2779,7 @@ function loadFromStorage() {
 
     // ילדים
     data.children.forEach(c=>{
-      addChild(c.name, +c.loan, +c.year, +c.payments, +c.grant, +c.donM, +c.donP, +c.donT);
+      addChild(c.name, +c.loan, +c.year, +c.payments, +c.grant, +c.donM, +c.donP, +c.donT, c.donS||'');
     });
 
     if(data.future)data.future.forEach(f=>addFuture(f.k,+f.amt,+f.off));
@@ -2741,18 +2900,23 @@ function clearStorage() {
 </div>
 
 <!-- מסלול ג – השקעה בלבד -->
-<div class="card" id="panel-c">
+<div class="card mm-auto-on" id="panel-c">
   <p class="card-title">📈 השקעה בלבד – נתונים</p>
+  <div style="display:flex;gap:0;margin-bottom:10px;border-radius:10px;overflow:hidden;border:1.5px solid #1D9E75;">
+    <button id="mm-auto" class="mm-btn on" onclick="setMktMode('auto')">⚡ אוטומטי: אותו כסף כמו במחשבון</button>
+    <button id="mm-manual" class="mm-btn" onclick="setMktMode('manual')">✍️ הזנה ידנית</button>
+  </div>
+  <div id="mkt-auto-info" class="mm-aut" style="margin-bottom:16px;padding:10px 14px;background:#f0faf6;border:1px solid #b0ddd0;border-radius:8px;font-size:12.5px;color:#0F6E56;line-height:1.8;"></div>
   <div style="display:flex;gap:0;margin-bottom:18px;border-radius:10px;overflow:hidden;border:1.5px solid #6366f1;">
     <button id="tab-family" onclick="switchInvestTab('family')" style="flex:1;padding:10px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;border:none;background:#6366f1;color:#fff;">🏦 קופה משפחתית</button>
     <button id="tab-perchild" onclick="switchInvestTab('perchild')" style="flex:1;padding:10px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;border:none;background:#f0f0ff;color:#4f46e5;">👶 קופה לכל ילד</button>
   </div>
   <div id="invest-family">
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:16px;">
-      <div class="field"><label>סכום פתיחה</label><input type="number" id="cmp-opening" value="0" step="5000" oninput="runCompare()"><div class="unit">₪</div></div>
-      <div class="field"><label>הפקדה חודשית</label><input type="number" id="cmp-monthly" value="1200" step="100" oninput="runCompare()"><div class="unit">₪/חודש</div></div>
+      <div class="field mm-man"><label>סכום פתיחה</label><input type="number" id="cmp-opening" value="0" step="5000" oninput="runCompare()"><div class="unit">₪</div></div>
+      <div class="field mm-man"><label>הפקדה חודשית</label><input type="number" id="cmp-monthly" value="1200" step="100" oninput="runCompare()"><div class="unit">₪/חודש</div></div>
       <div class="field"><label>תשואה שנתית</label><input type="number" id="cmp-rate" value="7" step="0.5" min="1" max="20" oninput="runCompare()"><div class="unit">%</div></div>
-      <div class="field"><label>סיום הפקדות</label><input type="number" id="cmp-endyear" value="2045" step="1" min="2026" max="2070" oninput="runCompare()"><div class="unit">עד שנה זו מפקידים</div></div>
+      <div class="field mm-man"><label>סיום הפקדות</label><input type="number" id="cmp-endyear" value="2045" step="1" min="2026" max="2070" oninput="runCompare()"><div class="unit">עד שנה זו מפקידים</div></div>
     </div>
     <div style="margin-bottom:16px;padding:10px 14px;background:#f7f7f5;border-radius:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:500;color:#555;">
@@ -2764,7 +2928,8 @@ function clearStorage() {
         <span style="font-size:12px;color:#888;">% · כבה אם עצמאי עם קרן השתלמות פטורה</span>
       </div>
     </div>
-    <details style="margin-bottom:16px;">
+    <div id="cmp-future-note" style="display:none;margin-bottom:16px;padding:10px 14px;background:#f0f0ff;border:1px solid #c9c9f5;border-radius:8px;font-size:12.5px;color:#4f46e5;line-height:1.7;"></div>
+    <details class="mm-man" style="margin-bottom:16px;">
       <summary style="cursor:pointer;font-size:13px;font-weight:500;color:#BA7517;padding:8px 12px;background:#fff8ec;border-radius:8px;border:1px solid #f0d090;">💡 הלוואת מינוף לקופה (אופציונלי)</summary>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-top:10px;padding:12px;background:#fafafa;border-radius:8px;">
         <div class="field"><label>סכום הלוואה</label><input type="number" id="cmp-boost-amt" value="0" step="5000" oninput="runCompare()"><div class="unit">₪ (0 = ללא)</div></div>
@@ -2774,6 +2939,7 @@ function clearStorage() {
       </div>
     </details>
     <p style="font-size:12px;color:#888;margin-bottom:8px;" id="cmp-invest-note">משיכה נטו בכל חתונה:</p>
+    <div class="mm-aut" id="cmp-w-help" style="font-size:12px;color:#666;line-height:1.7;margin-bottom:8px;">ברירת המחדל (אפשר לשנות כל סכום): בכל חתונה נמשך חלק שווה ממה שנצבר באותו רגע, אחרי מס, מחולק בין הילדים שעוד לא נישאו. שנה סכומים כדי לבדוק תרחישים, למשל פחות לחתונה הראשונה ויותר לאחרונה. <button type="button" onclick="resetWithdrawals()" style="font-family:inherit;font-size:12px;color:#4f46e5;background:#f0f0ff;border:1px solid #c9c9f5;border-radius:8px;padding:3px 10px;cursor:pointer;">↺ חזרה לברירת המחדל</button></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;padding:0 12px;">
       <span style="font-size:11px;font-weight:600;color:#888;">ילד / שנה</span>
       <span style="font-size:11px;font-weight:600;color:#888;">סכום משיכה (₪)</span>
@@ -2781,7 +2947,9 @@ function clearStorage() {
     <div id="cmp-invest-rows"></div>
   </div>
   <div id="invest-perchild" style="display:none;">
-    <p style="font-size:13px;color:#888;margin-bottom:14px;">לכל ילד קופה עצמאית – מגיל לידה עד החתונה.</p>
+    <p class="mm-man" style="font-size:13px;color:#888;margin-bottom:14px;">לכל ילד קופה עצמאית – מגיל לידה עד החתונה.</p>
+    <div class="mm-aut" style="font-size:12.5px;color:#666;line-height:1.7;margin-bottom:12px;">לכל ילד קופה נפרדת. כל כסף שנכנס מתחלק שווה בין הילדים שעוד לא נישאו באותו חודש. בכל חתונה נמשך סכום מהקופה של אותו ילד. ברירת המחדל היא כל מה שנצבר בה (אחרי מס), ואפשר לשנות כל סכום. <button type="button" onclick="resetWithdrawals()" style="font-family:inherit;font-size:12px;color:#4f46e5;background:#f0f0ff;border:1px solid #c9c9f5;border-radius:8px;padding:3px 10px;cursor:pointer;">↺ חזרה לברירת המחדל</button></div>
+    <div class="mm-aut" style="display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:12px;max-width:260px;"><div class="field"><label>תשואה שנתית</label><input type="number" id="pc-auto-rate" value="7" step="0.5" min="1" max="20" oninput="runCompare()"><div class="unit">%</div></div></div>
     <div style="margin-bottom:12px;padding:10px 14px;background:#f7f7f5;border-radius:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:500;color:#555;">
         <input type="checkbox" id="pcTaxEnabled" checked onchange="runCompare()" style="accent-color:#6366f1;width:16px;height:16px;">
@@ -2792,8 +2960,12 @@ function clearStorage() {
         <span style="font-size:12px;color:#888;">%</span>
       </div>
     </div>
-    <div id="pc-child-rows"></div>
-    <button class="btn-add" onclick="addPcChild();runCompare()" style="margin-top:6px;background:#f0f0ff;border-color:#6366f1;color:#4f46e5;">+ הוסף ילד לקופה נפרדת</button>
+    <div class="mm-aut">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;padding:0 12px;"><span style="font-size:11px;font-weight:600;color:#888;">ילד / שנה</span><span style="font-size:11px;font-weight:600;color:#888;">משיכה נטו מהקופה של הילד (₪)</span></div>
+      <div id="cmp-pc-auto-rows"></div>
+    </div>
+    <div id="pc-child-rows" class="mm-man"></div>
+    <button class="btn-add mm-man" onclick="addPcChild();runCompare()" style="margin-top:6px;background:#f0f0ff;border-color:#6366f1;color:#4f46e5;">+ הוסף ילד לקופה נפרדת</button>
   </div>
 </div>
 
