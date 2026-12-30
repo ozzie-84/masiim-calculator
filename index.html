@@ -192,6 +192,13 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 .extra-header span { font-size: 11px; font-weight: 600; color: #888; }
 .extra-row { display: grid; grid-template-columns: 38px 1.6fr 1fr .8fr .8fr 1.3fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px; background: #fafafa; border-radius: 10px; padding: 10px 12px; border: 1px solid #eee; }
 .extra-row input { padding: 7px 9px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 13px; background: #fff; outline: none; width: 100%; font-family: inherit; }
+.fut-header { display: grid; grid-template-columns: 38px 1.3fr 1fr 1.4fr; gap: 8px; margin-bottom: 6px; }
+.fut-header span { font-size: 11px; font-weight: 600; color: #888; }
+.fut-row { display: grid; grid-template-columns: 38px 1.3fr 1fr 1.4fr; gap: 8px; align-items: center; margin-bottom: 8px; background: #fafafa; border-radius: 10px; padding: 10px 12px; border: 1px solid #eee; }
+.fut-row input { padding: 7px 9px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 13px; background: #fff; outline: none; width: 100%; font-family: inherit; }
+.fut-row input:focus { border-color: #1D9E75; }
+.fut-row .when-hint { white-space: normal; }
+.fut-kind { font-size: 13px; font-weight: 700; color: #4f46e5; }
 .extra-row input:focus { border-color: #1D9E75; }
 .extra-row input[readonly] { background: #f0faf6; color: #0F6E56; font-weight: 600; border-color: #b0ddd0; cursor: default; }
 .child-prog { grid-column: 2 / -1; }
@@ -567,6 +574,9 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
     background: #fafafa;
   }
   .extra-row .btn-remove { position: absolute; top: 10px; left: 10px; }
+  .fut-header { display: none; }
+  .fut-row { display: block !important; padding: 14px 14px 6px 14px; margin-bottom: 10px; border-radius: 10px; border: 1.5px solid #e0e0e0; position: relative; background: #fafafa; }
+  .fut-row .btn-remove { position: absolute; top: 10px; left: 10px; }
   .el-field { display: block !important; margin-bottom: 8px; }
   .el-field .mobile-label { display: block; font-size: 11px; font-weight: 600; color: #888; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
   .el-field input { width: 100% !important; padding: 9px 10px; font-size: 14px; border: 1.5px solid #ddd; border-radius: 8px; background: #fff; }
@@ -709,7 +719,11 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   html[data-theme="dark"] .child-row input[readonly],
   html[data-theme="dark"] .extra-row input[readonly] { background: rgba(29,158,117,0.14); border-color: #2d6b58; color: #4dd9a8; }
   html[data-theme="dark"] .child-row,
-  html[data-theme="dark"] .extra-row { background: #1e2639; border-color: #2d3650; }
+  html[data-theme="dark"] .extra-row,
+  html[data-theme="dark"] .fut-row { background: #1e2639; border-color: #2d3650; }
+  html[data-theme="dark"] .fut-header span { color: #9aa6c0; }
+  html[data-theme="dark"] .fut-row input { background: #141a2b; border-color: #2d3650; color: #e6e9f2; }
+  html[data-theme="dark"] .fut-kind { color: #a5b4fc; }
   html[data-theme="dark"] .child-info { border-top-color: #2d3650; }
   html[data-theme="dark"] .btn-remove { background: rgba(220,38,38,0.18); color: #f87171; }
   html[data-theme="dark"] .btn-remove:hover { background: rgba(220,38,38,0.32); }
@@ -1125,6 +1139,18 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
   <div class="fund-alert" id="fundAlert"></div>
 </div>
 
+<div class="slider-card" id="futureCard">
+  <p class="card-title">שינויים עתידיים בקופה (אופציונלי)</p>
+  <div class="loans-sub">אפשר להוסיף סכום שיכנס לקופה בעתיד (ירושה, מענק, בונוס), או לשנות את ההפקדה החודשית ממועד מסוים, למעלה או למטה. ההפקדה החודשית ממשיכה רק עד ההלוואה הראשונה.</div>
+  <div class="fut-header"><span></span><span>סוג</span><span>סכום (₪)</span><span>מתי (חודשים מהיום)</span></div>
+  <div id="futureRows"></div>
+  <div id="futureEmpty" class="loans-empty">עדיין לא הוספת שינויים עתידיים. אפשר לדלג על הקטע הזה.</div>
+  <div class="loans-btns">
+    <button class="btn-add" type="button" onclick="addFuture('one');calc()">+ הפקדה חד-פעמית בעתיד</button>
+    <button class="btn-add" type="button" onclick="addFuture('mon');calc()">+ שינוי בהפקדה החודשית</button>
+  </div>
+</div>
+
     <div class="step-nav"><button class="step-back" onclick="goStep(1)">→ חזרה</button><button type="button" class="step-close" onclick="toggleStep(2)">סגירה ▴</button><button class="step-next" onclick="nextStep(2)">המשך להלוואות ←</button></div>
   </div>
 </section>
@@ -1525,6 +1551,8 @@ function updateStepSummaries(){
   const payTxt=payMode==='fixed'?' · תשלום קבוע '+fmt(+v('fixedPay')||0)+' ₪':'';
   set(2,'פתיחה '+fmt(+v('opening')||0)+' ₪ · הפקדה '+fmt(+v('monthly')||0)+' ₪ לחודש'+payTxt+' · תשואה '+v('rate')+'% · '+(tax&&!tax.checked?'ללא מס':'מס '+v('taxRate')+'%'));
   const nx=getExtraLoans();
+  const fu=getFuture(),fc=fu.oneTime.length+fu.monthChanges.length;
+  if(fc)set(2,(document.getElementById('stepSum2').textContent||'')+' · '+fc+' שינויים עתידיים');
   set(3,nx.length?(nx.length===1?'הלוואה אחת':nx.length+' הלוואות')+' · סה״כ '+fmt(nx.reduce((a,l)=>a+l.amt,0))+' ₪':'ללא הלוואות');
 }
 
@@ -1685,6 +1713,48 @@ function updE(id){
 function updateLoanHints(){document.querySelectorAll('.extra-row').forEach(r=>updE(r.id.replace('erow_','')));refreshBoostBtn();}
 function delExtra(id){const el=document.getElementById(id);if(el){el.remove();calc();}}
 
+
+// ===== שינויים עתידיים בקופה: הפקדה חד-פעמית, ושינוי בהפקדה החודשית =====
+let futCount=0;
+function addFuture(kind,amount,offset){
+  if(document.querySelectorAll('.fut-row').length>=10){alert('מקסימום 10 שינויים עתידיים');return;}
+  const one=kind==='one';
+  amount=(amount===undefined||amount===null||amount==='')?(one?50000:1500):amount;
+  offset=(offset===undefined||offset===null||offset==='')?(one?48:36):offset;
+  const id=futCount++,div=document.createElement('div');
+  div.className='fut-row';div.id='frow_'+id;div.dataset.kind=one?'one':'mon';
+  div.innerHTML=
+    '<button class="btn-remove" type="button" onclick="delFuture(\''+div.id+'\')">×</button>'+
+    '<div class="el-field"><label class="mobile-label">סוג</label><div class="fut-kind">'+(one?'הפקדה חד-פעמית':'הפקדה חודשית חדשה')+'</div></div>'+
+    '<div class="el-field"><label class="mobile-label">'+(one?'סכום (₪)':'הפקדה חודשית חדשה (₪)')+'</label><input type="number" id="fa'+id+'" value="'+amount+'" step="'+(one?5000:100)+'" min="0" oninput="updF('+id+');calc()"></div>'+
+    '<div class="el-field"><label class="mobile-label">'+(one?'תתקבל בעוד (חודשים)':'תתחיל בעוד (חודשים)')+'</label><div class="when-wrap"><input type="number" id="fs'+id+'" value="'+offset+'" step="1" min="0" max="360" oninput="updF('+id+');calc()"><div class="when-hint" id="fsh'+id+'"></div></div></div>';
+  document.getElementById('futureRows').appendChild(div);
+  updF(id);refreshFutureEmpty();
+}
+function delFuture(rowId){const el=document.getElementById(rowId);if(el){el.remove();refreshFutureEmpty();calc();}}
+function refreshFutureEmpty(){const e=document.getElementById('futureEmpty');if(e)e.style.display=document.querySelectorAll('.fut-row').length?'none':'';}
+function updF(id){
+  const row=document.getElementById('frow_'+id),h=document.getElementById('fsh'+id);if(!row||!h)return;
+  const o=Math.max(0,Math.round(+(document.getElementById('fs'+id)||{}).value||0));
+  let t=(o===0?'מיד · ':'בעוד '+o+' חודשים · ')+monthLabel(o+1,startYearVal());
+  if(row.dataset.kind==='mon'){
+    const ch=getChildren();
+    if(ch.length&&o+1>=Math.min(...ch.map(c=>c.lm)))t+=' · אחרי ההלוואה הראשונה ההפקדות החודשיות כבר נעצרו';
+  }
+  h.textContent=t;
+}
+function updateFutureHints(){document.querySelectorAll('.fut-row').forEach(r=>updF(r.id.replace('frow_','')));}
+function getFuture(){
+  const oneTime=[],monthChanges=[];
+  document.querySelectorAll('.fut-row').forEach(r=>{
+    const id=r.id.replace('frow_',''),amt=Math.max(0,+(document.getElementById('fa'+id)||{}).value||0),off=Math.max(0,Math.round(+(document.getElementById('fs'+id)||{}).value||0));
+    if(r.dataset.kind==='one'){if(amt>0)oneTime.push({amt,lm:off+1});}
+    else monthChanges.push({amt,lm:off+1});
+  });
+  monthChanges.sort((a,b)=>a.lm-b.lm);oneTime.sort((a,b)=>a.lm-b.lm);
+  return{oneTime,monthChanges};
+}
+
 function getChildren(){
   return Array.from(document.querySelectorAll('.child-row')).map(row=>{
     const id=row.id.replace('crow_','');
@@ -1709,15 +1779,17 @@ function getExtraLoans(){
 
 // מנוע החישוב החודשי. פונקציה טהורה (בלי DOM) כדי ששני אופני התשלום וחישוב התשלום האוטומטי ישתמשו באותו קוד
 function runEngine(P){
-  const {opening,monthly,rateM,fundDraw,taxRate,sYear,children,extraLoans,fixed,fixedPay}=P;
+  const {opening,monthly,rateM,fundDraw,taxRate,sYear,children,extraLoans,fixed,fixedPay}=P,oneTime=P.oneTime||[],monthChanges=P.monthChanges||[];
   const firstLoanMonth=Math.min(...children.map(c=>c.lm));
-  let balance=opening,balByYear=[],maxPocket=0,totalDep=0,totalLoanIn=0,totalTaxPaid=0,sumLoanPocket=0,exhaust=null,phases=[],lastKey=null;
+  let balance=opening,balByYear=[],maxPocket=0,totalDep=0,totalOneTime=0,totalLoanIn=0,totalTaxPaid=0,sumLoanPocket=0,exhaust=null,phases=[],lastKey=null;
   for(let m=1;m<=360;m++){
     const year=sYear+Math.floor((m-1)/12);
     extraLoans.forEach(l=>{if(m===l.lm){balance+=l.amt;totalLoanIn+=l.amt;}});
+    oneTime.forEach(o=>{if(m===o.lm){balance+=o.amt;totalOneTime+=o.amt;}});
+    let mo=monthly;monthChanges.forEach(c=>{if(m>=c.lm)mo=c.amt;});
     balance*=(1+rateM);
     const preLoan=m<firstLoanMonth;
-    if(preLoan){balance+=monthly;totalDep+=monthly;}
+    if(preLoan){balance+=mo;totalDep+=mo;}
     let loanPay=0;extraLoans.forEach(l=>{if(m>=l.lm&&m<l.lm+l.pmts)loanPay+=l.mp;});
     let donPay=0;children.forEach(c=>{if(c.donM>0&&c.donML>0&&m<=c.donML)donPay+=c.donM;});
     let fundW=0,pocketR=0,live=0,F=0,exm=false;
@@ -1739,14 +1811,14 @@ function runEngine(P){
     balance-=fundW;
     if(!fixed&&live&&balance<-0.5){exm=true;if(exhaust===null)exhaust=m;}
     sumLoanPocket+=pocketR;
-    const dep=preLoan?monthly:0,tp=dep+pocketR+loanPay+donPay;
+    const dep=preLoan?mo:0,tp=dep+pocketR+loanPay+donPay;
     if(tp>maxPocket)maxPocket=tp;
-    const key=(preLoan?'pre':'post')+'_'+live+'_'+Math.round(loanPay)+'_'+Math.round(donPay)+(fixed?'_'+Math.round(pocketR)+'_'+(exm?1:0):'');
+    const key=(preLoan?'pre'+Math.round(dep):'post')+'_'+live+'_'+Math.round(loanPay)+'_'+Math.round(donPay)+(fixed?'_'+Math.round(pocketR)+'_'+(exm?1:0):'');
     if(key!==lastKey){phases.push({year,endYear:year,dep,pocketR,fundW,live,loanPay:Math.round(loanPay),donPay:Math.round(donPay),exm});lastKey=key;}
     else phases[phases.length-1].endYear=year;
     if(m%12===0)balByYear.push({year,bal:Math.round(balance)});
   }
-  return{balByYear,maxPocket,totalDep,totalLoanIn,totalTaxPaid,phases,sumLoanPocket,exhaust,firstLoanMonth};
+  return{balByYear,maxPocket,totalDep,totalOneTime,totalLoanIn,totalTaxPaid,phases,sumLoanPocket,exhaust,firstLoanMonth};
 }
 
 function buildEngineParams(){
@@ -1756,7 +1828,7 @@ function buildEngineParams(){
     opening:Math.max(0,+(g('opening')||{}).value||0),monthly:+(g('monthly')||{}).value||1200,
     rateM:monthlyRate(+(g('rate')||{}).value||7),fundDraw:+(g('fundDraw')||{}).value||1000,
     taxRate:taxEnabled?(+(g('taxRate')||{}).value||16)/100:0,
-    sYear:startYearVal(),children:getChildren(),extraLoans:getExtraLoans(),fixed:true,fixedPay:0
+    sYear:startYearVal(),children:getChildren(),extraLoans:getExtraLoans(),fixed:true,fixedPay:0,...getFuture()
   };
 }
 
@@ -1804,13 +1876,16 @@ function calc(){
     if(fp){const cap=Math.max(1000,+fp.value||0,Math.ceil((children.reduce((s,c)=>s+c.mr,0)+children.reduce((s,c)=>s+c.donM,0))/100)*100);if(+fp.max!==cap)fp.max=cap;}
     svSet('fixedPayVal',fixedPay);
   }
-  const eng=runEngine({opening,monthly,rateM,fundDraw,taxRate,sYear,children,extraLoans,fixed,fixedPay});
-  const {balByYear,maxPocket,totalDep,totalLoanIn,totalTaxPaid,phases,sumLoanPocket,exhaust}=eng;
+  const fut=getFuture();
+  const eng=runEngine({opening,monthly,rateM,fundDraw,taxRate,sYear,children,extraLoans,fixed,fixedPay,...fut});
+  const {balByYear,maxPocket,totalDep,totalOneTime,totalLoanIn,totalTaxPaid,phases,sumLoanPocket,exhaust}=eng;
   renderFundAlert(eng,sYear,fixed,fixedPay,children);
-  updateWhenHints();updateLoanHints();
+  updateWhenHints();updateLoanHints();updateFutureHints();
 
-  const totalDeposited=opening+totalDep+totalLoanIn;
-  let ffHtml='<div class="flow-item"><div class="f-label">סכום פתיחה</div><div class="f-val">'+fmt(opening)+' ₪</div><div class="f-sub">חד פעמי</div></div><div class="flow-item"><div class="f-label">הפקדות חודשיות</div><div class="f-val">'+fmt(monthly)+' ₪</div><div class="f-sub">'+depMonths+' חודשים = '+fmt(totalDep)+' ₪</div></div>';
+  const totalDeposited=opening+totalDep+totalOneTime+totalLoanIn;
+  let ffHtml='<div class="flow-item"><div class="f-label">סכום פתיחה</div><div class="f-val">'+fmt(opening)+' ₪</div><div class="f-sub">חד פעמי</div></div><div class="flow-item"><div class="f-label">הפקדות חודשיות</div><div class="f-val">'+fmt(monthly)+' ₪</div><div class="f-sub">'+depMonths+' חודשים = '+fmt(totalDep)+' ₪'+(fut.monthChanges.length?' (כולל שינויים)':'')+'</div></div>';
+  fut.monthChanges.forEach(c=>{ffHtml+='<div class="flow-item"><div class="f-label">הפקדה חודשית חדשה</div><div class="f-val">'+fmt(c.amt)+' ₪</div><div class="f-sub">מ-'+monthLabel(c.lm,sYear)+'</div></div>';});
+  fut.oneTime.forEach(o=>{ffHtml+='<div class="flow-item"><div class="f-label">הפקדה חד-פעמית</div><div class="f-val">'+fmt(o.amt)+' ₪</div><div class="f-sub">'+monthLabel(o.lm,sYear)+'</div></div>';});
   extraLoans.forEach(l=>{ffHtml+='<div class="flow-item"><div class="f-label">'+l.name+'</div><div class="f-val">'+fmt(l.amt)+' ₪</div><div class="f-sub">'+fmt(l.mp)+' ₪/חודש · '+monthLabel(l.lm,sYear)+'</div></div>';});
   ffHtml+='<div class="flow-item accent"><div class="f-label">סה"כ קרן (לפני תשואה)</div><div class="f-val">'+fmt(totalDeposited)+' ₪</div><div class="f-sub">+ תשואה '+(document.getElementById('rate').value||7)+'%</div></div>';
   const ff=document.getElementById('fundFlow');if(ff)ff.innerHTML=ffHtml;
@@ -1844,11 +1919,12 @@ function calc(){
           return s+fp*c.payments; // payments = 100, לא ep
         },0),
         // בתשלום קבוע המענק כבר מקצר את תקופת ההחזר, ולכן סכום ההחזרים מהכיס נלקח ישירות מהחישוב החודשי
-        netTotal=fixed?totalDep+totalExtraCost+totalDonTotal+sumLoanPocket-finalBal:totalDep+totalExtraCost+totalDonTotal+totalPocketRep-totalGrants-finalBal,
+        netTotal=fixed?totalDep+totalOneTime+totalExtraCost+totalDonTotal+sumLoanPocket-finalBal:totalDep+totalOneTime+totalExtraCost+totalDonTotal+totalPocketRep-totalGrants-finalBal,
         familyName=(document.getElementById('familyName')||{}).value||'';
 
   let nsHtml=familyName?'<div style="font-size:15px;font-weight:600;margin-bottom:12px;">משפחת '+familyName+'</div>':'';
-  nsHtml+='<div class="summary-row"><span class="s-label">הפקדות לקופה ('+depMonths+' חודשים × '+fmt(monthly)+' ₪)</span><span>'+fmt(totalDep)+' ₪</span></div>';
+  nsHtml+='<div class="summary-row"><span class="s-label">הפקדות לקופה ('+depMonths+' חודשים'+(fut.monthChanges.length?', כולל שינויים עתידיים':' × '+fmt(monthly)+' ₪')+')</span><span>'+fmt(totalDep)+' ₪</span></div>';
+  fut.oneTime.forEach(o=>{nsHtml+='<div class="summary-row"><span class="s-label">הפקדה חד-פעמית ('+monthLabel(o.lm,sYear)+')</span><span>'+fmt(o.amt)+' ₪</span></div>';});
   if(totalDonTotal>0) nsHtml+='<div class="summary-row"><span class="s-label">תרומות גמח (סך כל היחידות)</span><span>'+fmt(totalDonTotal)+' ₪</span></div>';
   extraLoans.forEach(l=>{nsHtml+='<div class="summary-row"><span class="s-label">החזר הלוואה – '+l.name+' ('+l.pmts+' × '+fmt(l.mp)+' ₪)</span><span>'+fmt(l.total)+' ₪</span></div>';});
   if(fixed){
@@ -2500,6 +2576,7 @@ function saveToStorage() {
           donT: document.getElementById('cdt'+id)?.value||''
         };
       }),
+      future: Array.from(document.querySelectorAll('.fut-row')).map(r=>{const id=r.id.replace('frow_','');return{k:r.dataset.kind,amt:document.getElementById('fa'+id)?.value||'0',off:document.getElementById('fs'+id)?.value||'0'};}),
       extraLoans: Array.from(document.querySelectorAll('.extra-row')).map(row=>{
         const id=row.id.replace('erow_','');
         return {
@@ -2546,6 +2623,8 @@ function loadFromStorage() {
       addChild(c.name, +c.loan, +c.year, +c.payments, +c.grant, +c.donM, +c.donP, +c.donT);
     });
 
+    if(data.future)data.future.forEach(f=>addFuture(f.k,+f.amt,+f.off));
+
     // הלוואות נוספות
     if(data.extraLoans) data.extraLoans.forEach(l=>{
       addExtraLoan(l.name, +l.amt, +l.rate, +l.pmts, +l.off||0, +l.b||0);
@@ -2564,7 +2643,8 @@ function clearStorage() {
     localStorage.removeItem('masiim_calc_data');
     document.getElementById('childrenRows').innerHTML='';
     document.getElementById('extraLoanRows').innerHTML='';
-    childCount=0; extraCount=0; whenMode='y'; payMode='child';
+    document.getElementById('futureRows').innerHTML='';refreshFutureEmpty();
+    childCount=0; extraCount=0; futCount=0; whenMode='y'; payMode='child';
     loadSampleData();
     wizInit(false);
     applyModesUI();
