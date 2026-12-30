@@ -101,6 +101,8 @@ body { font-family: 'Heebo', -apple-system, sans-serif; background: #f0f2f5; col
 .fold { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; margin-bottom: 10px; text-align: right; }
 .fold summary { list-style: none; cursor: pointer; padding: 16px 20px; font-size: 16px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 10px; }
 .fold summary::-webkit-details-marker { display: none; }
+.cmp-big-canvas { position: relative; height: 400px; }
+@media (max-width: 640px) { .cmp-big-canvas { height: 320px; } }
 .gm-child > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .gm-child > summary::-webkit-details-marker { display: none; }
 .gm-name { font-size: 14px; font-weight: 700; color: #1D9E75; }
@@ -1583,6 +1585,30 @@ function toggleTheme(){
 function isDarkTheme(){return document.documentElement.getAttribute('data-theme')==='dark';}
 function chartGrid(){return isDarkTheme()?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.04)';}
 function chartText(){return isDarkTheme()?'#c4cde2':'#666';}
+const weddingMarkers={id:'weddingMarkers',beforeDatasetsDraw(chart,args,opts){
+  const kids=(opts&&opts.kids)||[]; if(!kids.length) return;
+  const {ctx,chartArea,scales}=chart, xs=scales.x, labels=chart.data.labels, dark=isDarkTheme();
+  const byYear={}; kids.forEach(k=>{(byYear[k.year]=byYear[k.year]||[]).push(k.name);});
+  ctx.save();
+  Object.keys(byYear).map(Number).sort((a,b)=>a-b).forEach((y,i)=>{
+    const idx=labels.indexOf(y); if(idx<0) return;
+    const px=xs.getPixelForValue(idx), h=20, ry=chartArea.top-(i%2?28:52);
+    ctx.setLineDash([4,4]); ctx.lineWidth=1;
+    ctx.strokeStyle=dark?'rgba(255,255,255,0.28)':'rgba(15,110,86,0.35)';
+    ctx.beginPath(); ctx.moveTo(px,ry+h); ctx.lineTo(px,chartArea.bottom); ctx.stroke();
+    ctx.setLineDash([]);
+    const txt=(chart.width<520?'':'חתונה: ')+byYear[y].join(', ');
+    ctx.font='600 11px Rubik, Heebo, Arial, sans-serif';
+    const w=ctx.measureText(txt).width+14;
+    let rx=px-w/2; rx=Math.max(chartArea.left-4,Math.min(rx,chartArea.right-w+4));
+    ctx.fillStyle=dark?'rgba(77,217,168,0.16)':'rgba(29,158,117,0.12)';
+    ctx.strokeStyle=dark?'rgba(77,217,168,0.5)':'rgba(29,158,117,0.45)';
+    ctx.beginPath(); (ctx.roundRect?ctx.roundRect(rx,ry,w,h,10):ctx.rect(rx,ry,w,h)); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=dark?'#4dd9a8':'#0F6E56'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(txt,rx+w/2,ry+h/2+1);
+  });
+  ctx.restore();
+}};
 
 // שורת הסיכום נדבקת מתחת לכותרת הצמודה (בדסקטופ בלבד; במובייל היא רגילה)
 function fixSummaryTop(){
@@ -1996,7 +2022,7 @@ function calc(){
 
   const labels=balByYear.map(b=>b.year),data=balByYear.map(b=>Math.round(b.bal/1000));
   if(chartInstance)chartInstance.destroy();
-  chartInstance=new Chart(document.getElementById('balanceChart'),{type:'line',data:{labels,datasets:[{label:'יתרה (K ₪)',data,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.08)',fill:true,tension:0.35,pointRadius:2,borderWidth:2.5},{label:'אפס',data:data.map(()=>0),borderColor:'rgba(220,38,38,0.35)',borderDash:[5,5],borderWidth:1.5,pointRadius:0,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label==='אפס'?'':ctx.parsed.y.toLocaleString()+'K ₪'}}},scales:{x:{ticks:{color:'#999',autoSkip:true,maxTicksLimit:14},grid:{color:chartGrid()}},y:{ticks:{color:'#999',callback:v=>v+'K'},grid:{color:chartGrid()}}}}});
+  chartInstance=new Chart(document.getElementById('balanceChart'),{type:'line',data:{labels,datasets:[{label:'יתרה (K ₪)',data,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.08)',fill:true,tension:0.35,pointRadius:2,borderWidth:2.5},{label:'אפס',data:data.map(()=>0),borderColor:'rgba(220,38,38,0.35)',borderDash:[5,5],borderWidth:1.5,pointRadius:0,fill:false}]},plugins:[weddingMarkers],options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:60}},plugins:{legend:{display:false},weddingMarkers:{kids:children.map(c=>({name:c.name,year:c.year}))},tooltip:{callbacks:{label:ctx=>ctx.dataset.label==='אפס'?'':ctx.parsed.y.toLocaleString()+'K ₪'}}},scales:{x:{ticks:{color:'#999',autoSkip:true,maxTicksLimit:14},grid:{color:chartGrid()}},y:{ticks:{color:'#999',callback:v=>v+'K'},grid:{color:chartGrid()}}}}});
 
   // שמור תוצאות למסלול א
   window.trackA = { netTotal, finalBal, maxPocket, totalLoans: children.reduce((s,c)=>s+c.loan,0), balByYear, phases,
@@ -2278,21 +2304,12 @@ function runCompare() {
   tbl+='</tbody></table>';
   tbl+='<div style="font-size:11.5px;color:#888;margin:0 0 20px;line-height:1.7;">"כסף שקיבלו הילדים" הוא סך ההלוואות בגמח, או הסכומים שנמשכו מהתיק בשוק ההון. כך אפשר לראות מה כל מסלול נתן בעד התשלומים שלך, ולא רק מה הוא עלה.</div>';
 
-  // גרפים
+  // גרף יחיד גדול – יתרת הקופה לאורך השנים
   let chartsHtml=`
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:24px;">
-      <div style="background:#fff;border-radius:12px;padding:16px;border:1px solid #e8eaed;">
-        <div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">יתרת נכסים לאורך זמן (K ₪)</div>
-        <div style="height:220px;"><canvas id="cmpChart1"></canvas></div>
-      </div>
-      <div style="background:#fff;border-radius:12px;padding:16px;border:1px solid #e8eaed;">
-        <div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">סך התשלומים שלך (K ₪)</div>
-        <div style="height:220px;"><canvas id="cmpChart2"></canvas></div>
-      </div>
-      <div style="background:#fff;border-radius:12px;padding:16px;border:1px solid #e8eaed;">
-        <div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">יתרת סיום (K ₪)</div>
-        <div style="height:220px;"><canvas id="cmpChart3"></canvas></div>
-      </div>
+    <div class="cmp-big" style="background:#fff;border-radius:14px;padding:18px 18px 14px;border:1px solid #e8eaed;margin-top:24px;">
+      <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">מה קורה בקופה לאורך השנים</div>
+      <div style="font-size:12.5px;color:#777;line-height:1.7;margin-bottom:12px;">כל קו הוא מסלול. כל ירידה חדה בקו היא חתונה: הכסף יוצא מהקופה אל הילד. אפשר ללחוץ על שם מסלול במקרא כדי להסתיר אותו או להציג אותו.</div>
+      <div class="cmp-big-canvas"><canvas id="cmpChart1" role="img" aria-label="גרף יתרת הקופה לאורך השנים לפי מסלול"></canvas></div>
     </div>`;
 
   document.getElementById('cmp-results').innerHTML = warningsHtml + tbl + chartsHtml;
@@ -2311,32 +2328,42 @@ function runCompare() {
     }
   }
 
-  // גרף 1 – יתרה
+  // גרף יחיד – יתרה לאורך זמן, עם סימון חתונות
   setTimeout(()=>{
     if(cCharts.c1){cCharts.c1.destroy();}
-    if(cCharts.c2){cCharts.c2.destroy();}
-    if(cCharts.c3){cCharts.c3.destroy();}
-
-    // גרף 1 – יתרה לאורך זמן
-    const allYears=[...new Set(cols.flatMap(c=>c.bal.map(b=>b.year)))].sort();
-    const datasets1=cols.map(c=>({
-      label:c.name, borderColor:c.color, backgroundColor:'transparent',
-      data:allYears.map(y=>{const b=c.bal.find(b=>b.year===y);return b?Math.round(b.bal/1000):null;}),
-      tension:0.35, pointRadius:2, borderWidth:2.5, spanGaps:true
-    }));
-    cCharts.c1=new Chart(document.getElementById('cmpChart1'),{type:'line',data:{labels:allYears,datasets:datasets1},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12,color:chartText()}}},scales:{x:{ticks:{color:'#999',autoSkip:true,maxTicksLimit:10},grid:{color:chartGrid()}},y:{ticks:{color:'#999',callback:v=>v+'K'},grid:{color:chartGrid()}}}}});
-
-    // גרף 2 – סה"כ תשלומים
-    cCharts.c2=new Chart(document.getElementById('cmpChart2'),{type:'bar',data:{
-      labels:cols.map(c=>c.name),
-      datasets:[{label:'סך התשלומים שלך',backgroundColor:cols.map(c=>c.color+'cc'),borderColor:cols.map(c=>c.color),borderWidth:1.5,borderRadius:6,data:cols.map(c=>Math.round(c.gross/1000))}]
-    },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.parsed.y.toLocaleString()+'K ₪'}}},scales:{x:{ticks:{color:'#999'},grid:{display:false}},y:{ticks:{color:'#999',callback:v=>v+'K'},grid:{color:chartGrid()}}}}});
-
-    // גרף 3 – יתרת סיום
-    cCharts.c3=new Chart(document.getElementById('cmpChart3'),{type:'bar',data:{
-      labels:cols.map(c=>c.name),
-      datasets:[{label:'יתרת סיום',backgroundColor:cols.map(c=>c.color+'cc'),borderColor:cols.map(c=>c.color),borderWidth:1.5,borderRadius:6,data:cols.map(c=>Math.round(c.asset/1000))}]
-    },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.parsed.y.toLocaleString()+'K ₪'}}},scales:{x:{ticks:{color:'#999'},grid:{display:false}},y:{ticks:{color:'#999',callback:v=>v+'K'},grid:{color:chartGrid()},afterDataLimits(scale){if(scale.min>0)scale.min=0;}}}}});
+    const kids=(trackA.kids||[]).map(k=>({name:k.name,year:k.year}));
+    const lastWed=kids.reduce((m,k)=>Math.max(m,k.year),0);
+    let allYears=[...new Set(cols.flatMap(c=>c.bal.map(b=>b.year)))].sort((a,b)=>a-b);
+    const lastPos=cols.reduce((m,c)=>Math.max(m,c.bal.reduce((mm,b)=>b.bal>0?Math.max(mm,b.year):mm,0)),0);
+    const endY=Math.min(Math.max(lastWed,lastPos)+2,lastWed+10);
+    allYears=allYears.filter(y=>y<=endY);
+    const datasets1=cols.map((c,ci)=>{
+      const only=c.name==='גמח בלבד';
+      return {
+        label:c.name+(only?' (אין קופה)':''), borderColor:c.color,
+        backgroundColor:only?'transparent':c.color+'1f', fill:only?false:'origin',
+        data:allYears.map(y=>{const b=c.bal.find(b=>b.year===y);return b?Math.round(b.bal/1000):null;}),
+        cubicInterpolationMode:'monotone', borderWidth:only?1.6:3, borderDash:only?[6,5]:[],
+        pointRadius:0, pointHoverRadius:5, pointHoverBackgroundColor:c.color, spanGaps:true
+      };
+    });
+    cCharts.c1=new Chart(document.getElementById('cmpChart1'),{type:'line',plugins:[weddingMarkers],data:{labels:allYears,datasets:datasets1},options:{
+      responsive:true,maintainAspectRatio:false,layout:{padding:{top:60}},
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        weddingMarkers:{kids},
+        legend:{position:'bottom',labels:{font:{size:13},boxWidth:14,boxHeight:14,usePointStyle:true,pointStyle:'rectRounded',padding:18,color:chartText()}},
+        tooltip:{rtl:true,textDirection:'rtl',padding:12,titleFont:{size:13},bodyFont:{size:13},callbacks:{
+          title:items=>'שנת '+items[0].label,
+          label:ctx=>ctx.parsed.y===null?'':' '+ctx.dataset.label+': '+ctx.parsed.y.toLocaleString()+'K ₪',
+          footer:items=>{const y=+items[0].label;const w=kids.filter(k=>k.year===y).map(k=>k.name);return w.length?'חתונה: '+w.join(', '):'';}
+        }}
+      },
+      scales:{
+        x:{ticks:{color:chartText(),autoSkip:true,maxTicksLimit:12,font:{size:12}},grid:{display:false}},
+        y:{beginAtZero:true,ticks:{color:chartText(),font:{size:12},callback:v=>v+'K'},grid:{color:chartGrid()},title:{display:true,text:'אלפי ₪',color:chartText(),font:{size:12}}}
+      }
+    }});
   },50);
 }
 
