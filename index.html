@@ -218,6 +218,8 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 .gm-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 .gm-primary { font-family: inherit; font-weight: 700; font-size: 14px; background: #1D9E75; color: #fff; border: none; border-radius: 10px; padding: 11px 20px; cursor: pointer; }
 .gm-secondary { font-family: inherit; font-weight: 600; font-size: 14px; background: #fff; color: #445; border: 1.5px solid #ccd; border-radius: 10px; padding: 11px 20px; cursor: pointer; }
+.gm-steps { margin: 0 0 12px; padding: 0 22px 0 0; font-size: 13.5px; line-height: 1.9; color: #445; }
+.gm-steps li::marker { font-weight: 700; color: #1D9E75; }
 .gm-drop { display: block; border: 2px dashed #9aa6c0; border-radius: 14px; background: #f8f9fd; padding: 22px; text-align: center; color: #556; cursor: pointer; }
 .gm-drop.over { border-color: #1D9E75; background: #f0faf6; }
 .gm-drop b { display: block; font-size: 15px; margin-bottom: 4px; color: #1a1a2e; }
@@ -755,6 +757,8 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   html[data-theme="dark"] .gm-res,html[data-theme="dark"] .gm-drop { background: #1e2639; }
   html[data-theme="dark"] .gm-sub,html[data-theme="dark"] .gm-note,html[data-theme="dark"] .gm-res div small,html[data-theme="dark"] .gm-res div span,html[data-theme="dark"] .gm-drop { color: #9aa6c0; }
   html[data-theme="dark"] .gm-drop b { color: #e6e9f2; }
+  html[data-theme="dark"] .gm-steps { color: #cdd5e6; }
+  html[data-theme="dark"] .gm-modal a { color: #a5b4fc; }
   html[data-theme="dark"] .gm-prog { color: #4dd9a8; }
   html[data-theme="dark"] .gm-priv { background: rgba(29,158,117,0.14); border-color: #2d6b58; color: #4dd9a8; }
   html[data-theme="dark"] .gm-tbl th { background: #1e2639; color: #9aa6c0; }
@@ -2552,7 +2556,13 @@ function clearStorage() {
   <div class="gm-modal" role="dialog" aria-modal="true" aria-labelledby="gmImpT">
     <button class="gm-x" onclick="closeGm()" aria-label="סגירה">×</button>
     <h3 id="gmImpT">מילוי אוטומטי מדוח הגמח</h3>
-    <div class="gm-sub">הורידו מהאזור האישי בגמח המרכזי את "דוח פירוט יחידות" (PDF) והעלו אותו כאן. המחשבון יקרא את הילדים, תאריכי הייעוד ומספר היחידות.</div>
+    <div class="gm-sub">המחשבון יקרא מהדוח את שמות הילדים, תאריכי הייעוד ומספר היחידות. כך מורידים אותו:</div>
+    <ol class="gm-steps">
+      <li>היכנסו לאזור האישי שלכם באתר <a href="https://glb.org.il/" target="_blank" rel="noopener">הגמ״ח המרכזי</a>.</li>
+      <li>בתפריט הימני בחרו <b>מסמכים ואישורים</b>.</li>
+      <li>בכרטיס <b>דו״ח פירוט יחידות</b> לחצו על <b>הפקת מסמך</b>.</li>
+      <li>שמרו את קובץ ה-PDF שהתקבל, והעלו אותו כאן.</li>
+    </ol>
     <label class="gm-drop" id="gmDrop"><input type="file" id="gmFile" accept=".pdf,application/pdf" style="display:none" onchange="gmPickFile(this.files[0])"><b>גררו לכאן את קובץ ה-PDF, או לחצו לבחירה</b>דוח פירוט יחידות · PDF</label>
     <div class="gm-priv">🔒 הקובץ נקרא בתוך הדפדפן שלך בלבד ולא נשלח לשום שרת. המחשבון לא שומר את מספר התורם או תעודות הזהות, והוא קורא רק שם ילד, תאריך ייעוד, מספר יחידות ומסלול.</div>
     <div class="gm-err" id="gmErr"></div>
