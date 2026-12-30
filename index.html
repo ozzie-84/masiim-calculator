@@ -1132,7 +1132,7 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
   <p class="pay-title">איך משלמים את ההחזר אחרי החתונות?</p>
   <div class="pay-modes">
     <button type="button" class="pay-mode on" id="pmChild" onclick="setPayMode('child')"><b><i></i>משיכה קבועה לכל ילד</b><p>הקופה משלמת סכום קבוע על כל הלוואה, ואתה משלם את היתרה והתרומה. התשלום שלך משתנה לאורך הזמן.</p></button>
-    <button type="button" class="pay-mode" id="pmFixed" onclick="setPayMode('fixed')"><b><i></i>תשלום חודשי קבוע מהכיס</b><p>אתה קובע סכום אחד לחודש מהחתונה הראשונה. הוא כולל את התרומה לגמח, את החזרי ההלוואות ואת החלק שלך בהחזר הילדים, והקופה משלימה את השאר.</p></button>
+    <button type="button" class="pay-mode" id="pmFixed" onclick="setPayMode('fixed')"><b><i></i>תשלום חודשי קבוע</b><p>אתה קובע סכום אחד לחודש מהחתונה הראשונה. הוא כולל את התרומה לגמח, את החזרי ההלוואות ואת החלק שלך בהחזר הילדים, והקופה משלימה את השאר.</p></button>
   </div>
   <div class="slider-field" id="optChild">
     <div class="slider-top">
@@ -1144,9 +1144,9 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
     <div class="slider-hint" id="fundDrawHint">זהו סכום נטו שמגיע לפרעון · הקופה תמשוך יותר בגלל מס</div>
   </div>
   <div class="slider-field" id="optFixed" style="display:none;">
-    <div class="pay-explain">ℹ️ התשלום הקבוע הוא כל מה שאתה משלם מהכיס בכל חודש אחרי החתונה הראשונה: תרומה לגמח, החזר הלוואות (בנק, בוסט) והחלק שלך בהחזר הילדים. כשתרומה או הלוואה נגמרות, אותו סכום ממשיך ללכת להחזר הילדים, והקופה צריכה לממן פחות.</div>
+    <div class="pay-explain">ℹ️ התשלום הקבוע הוא כל מה שאתה משלם בכל חודש אחרי החתונה הראשונה: תרומה לגמח, החזר הלוואות (בנק, בוסט) והחלק שלך בהחזר הילדים. כשתרומה או הלוואה נגמרות, אותו סכום ממשיך ללכת להחזר הילדים, והקופה צריכה לממן פחות.</div>
     <div class="slider-top">
-      <span class="slider-label">תשלום חודשי קבוע מהכיס (מהחתונה הראשונה, כולל תרומה והחזר הלוואות)</span>
+      <span class="slider-label">תשלום חודשי קבוע (מהחתונה הראשונה, כולל תרומה והחזר הלוואות)</span>
       <span class="slider-val"><input type="number" id="fixedPayVal" class="sv-in" value="0" min="0" step="10" inputmode="numeric" aria-label="הזנת סכום מדויק" oninput="svFromNum('fixedPay','fixedPayVal')"> ₪</span>
     </div>
     <input type="range" id="fixedPay" min="0" max="6000" step="1" value="0" oninput="svFromSlider('fixedPay','fixedPayVal',10)">
@@ -1180,7 +1180,7 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
   <div class="step-body">
 <div class="card" id="loansCard">
   <p class="card-title">הלוואות (אופציונלי)</p>
-  <p class="loans-sub">כל הלוואה שנכנסת לקופה, כמו הלוואה מהבנק, מהפנסיה או הלוואת בוסט. לכל הלוואה קובעים מתי היא נלקחת, והמחשבון מחשב את ההחזרים לפי התאריך ומספר התשלומים. ההחזר החודשי לפי שפיצר ומשולם מהכיס.</p>
+  <p class="loans-sub">כל הלוואה שנכנסת לקופה, כמו הלוואה מהבנק, מהפנסיה או הלוואת בוסט. לכל הלוואה קובעים מתי היא נלקחת, והמחשבון מחשב את ההחזרים לפי התאריך ומספר התשלומים. ההחזר החודשי לפי שפיצר ומשולם על ידך.</p>
   <div class="extra-header">
     <span></span><span>שם / מקור</span><span>סכום (₪)</span><span>ריבית %</span><span>תשלומים</span><span>נלקחת בעוד (חודשים)</span><span>החזר חודשי</span>
   </div>
@@ -2330,14 +2330,14 @@ function runCompare() {
     warningsHtml+='</div>';
   }
   let tbl='';
-  tbl+='<div style="font-size:13px;font-weight:600;color:#555;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #eee;">💰 כמה יוצא מהכיס ומה מקבלים</div>';
+  tbl+='<div style="font-size:13px;font-weight:600;color:#555;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #eee;">💰 כמה אתה משלם ומה מקבלים</div>';
   tbl+='<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px;"><thead><tr><th style="text-align:right;padding:8px;border-bottom:2px solid #eee;color:#888;font-size:12px;">קריטריון</th>';
   cols.forEach(c=>{tbl+='<th style="text-align:center;padding:8px;border-bottom:2px solid '+c.color+';color:'+c.color+';font-size:14px;">'+c.name+'</th>';});
   tbl+='</tr></thead><tbody>';
   const costRows=[
-    {label:'כמה יצא מהכיס בסך הכל', key:'gross', fmt:v=>fmt(v)+' ₪', best:'min'},
+    {label:'סך התשלומים שלך', key:'gross', fmt:v=>fmt(v)+' ₪', best:'min'},
     {label:'מה נשאר בקופה בסוף', key:'asset', fmt:v=>fmt(v)+' ₪', best:'max'},
-    {label:'עלות נטו (יצא מהכיס פחות מה שנשאר)', key:'net', fmt:v=>fmt(v)+' ₪', best:'min', strong:true},
+    {label:'עלות נטו (סך התשלומים שלך פחות מה שנשאר)', key:'net', fmt:v=>fmt(v)+' ₪', best:'min', strong:true},
     {label:'כסף שקיבלו הילדים בחתונות', key:'received', fmt:v=>fmt(v)+' ₪', best:'max'},
     {label:'שיא עומס חודשי', key:'peak', fmt:v=>fmt(v)+' ₪', best:'min'},
   ];
@@ -2356,7 +2356,7 @@ function runCompare() {
     }
   });
   tbl+='</tbody></table>';
-  tbl+='<div style="font-size:11.5px;color:#888;margin:0 0 20px;line-height:1.7;">"כסף שקיבלו הילדים" הוא סך ההלוואות בגמח, או הסכומים שנמשכו מהתיק בשוק ההון. כך אפשר לראות מה כל מסלול נתן בעד הכסף שיצא מהכיס, ולא רק מה הוא עלה.</div>';
+  tbl+='<div style="font-size:11.5px;color:#888;margin:0 0 20px;line-height:1.7;">"כסף שקיבלו הילדים" הוא סך ההלוואות בגמח, או הסכומים שנמשכו מהתיק בשוק ההון. כך אפשר לראות מה כל מסלול נתן בעד התשלומים שלך, ולא רק מה הוא עלה.</div>';
 
   // גרפים
   let chartsHtml=`
@@ -2366,7 +2366,7 @@ function runCompare() {
         <div style="height:220px;"><canvas id="cmpChart1"></canvas></div>
       </div>
       <div style="background:#fff;border-radius:12px;padding:16px;border:1px solid #e8eaed;">
-        <div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">יצא מהכיס בסך הכל (K ₪)</div>
+        <div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">סך התשלומים שלך (K ₪)</div>
         <div style="height:220px;"><canvas id="cmpChart2"></canvas></div>
       </div>
       <div style="background:#fff;border-radius:12px;padding:16px;border:1px solid #e8eaed;">
@@ -2411,7 +2411,7 @@ function runCompare() {
     // גרף 2 – סה"כ תשלומים
     cCharts.c2=new Chart(document.getElementById('cmpChart2'),{type:'bar',data:{
       labels:cols.map(c=>c.name),
-      datasets:[{label:'יצא מהכיס',backgroundColor:cols.map(c=>c.color+'cc'),borderColor:cols.map(c=>c.color),borderWidth:1.5,borderRadius:6,data:cols.map(c=>Math.round(c.gross/1000))}]
+      datasets:[{label:'סך התשלומים שלך',backgroundColor:cols.map(c=>c.color+'cc'),borderColor:cols.map(c=>c.color),borderWidth:1.5,borderRadius:6,data:cols.map(c=>Math.round(c.gross/1000))}]
     },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.parsed.y.toLocaleString()+'K ₪'}}},scales:{x:{ticks:{color:'#999'},grid:{display:false}},y:{ticks:{color:'#999',callback:v=>v+'K'},grid:{color:chartGrid()}}}}});
 
     // גרף 3 – יתרת סיום
@@ -2452,16 +2452,16 @@ const escH = t => String(t).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>
 function mktAutoInfo(A){
   const sum = a => { let t=0; for(let m=1;m<=A.mEnd;m++) t += a[m]||0; return t; };
   const f=A.flows, dep=sum(f.dep), one=sum(f.one), don=sum(f.don), pk=sum(f.pk), lp=sum(f.loanPay), li=sum(f.loanIn);
-  const L=['<b>⚡ שוק ההון מקבל אוטומטית את אותו כסף שיוצא מהכיס במחשבון, באותם חודשים:</b>'];
+  const L=['<b>⚡ שוק ההון מקבל אוטומטית את אותם תשלומים שלך כמו במחשבון, באותם חודשים:</b>'];
   if(A.opening>0) L.push('• סכום פתיחה: '+fmt(A.opening)+' ₪');
   if(dep>0) L.push('• הפקדות לקופה (עד החתונה הראשונה): '+fmt(dep)+' ₪');
   if(one>0) L.push('• הפקדות חד-פעמיות: '+fmt(one)+' ₪');
   if(A.past.total>0||don>0) L.push('• תרומות לגמח: '+fmt(A.past.total)+' ₪ ששולמו עד היום (לפי תאריכי ההתחלה) ועוד '+fmt(don)+' ₪ בהמשך');
   const mp=window.mktPost||{};
-  if(pk>0 && mp.post==='shift') L.push('• החזרי הלוואות הגמח מהכיס: '+fmt(pk)+' ₪. בשוק ההון אין הלוואה. מתוכם '+fmt(mp.sum)+' ₪ היו באים אחרי החתונה האחרונה, ולכן הם מוקדמים ומפוזרים שווה בכל חודש עד החתונה האחרונה. סך הכסף שיוצא מהכיס לא משתנה');
-  else if(pk>0 && mp.post==='stop') L.push('• החזרי הלוואות הגמח מהכיס: '+fmt(pk)+' ₪. בשוק ההון אין הלוואה. '+fmt(mp.sum)+' ₪ מהם היו באים אחרי החתונה האחרונה ולכן לא נכנסים לשוק ההון: ההשוואה מסתיימת בחתונה האחרונה, ושוק ההון עולה פחות כסף מהכיס');
-  else if(pk>0) L.push('• החזרי הלוואות הגמח מהכיס: '+fmt(pk)+' ₪. בשוק ההון אין הלוואה, ולכן הכסף הזה מושקע');
-  if(lp>0) L.push('• הלוואות נוספות: '+fmt(li)+' ₪ נכנסים לתיק, וההחזר שלהן ('+fmt(lp)+' ₪) יוצא מהכיס ואינו מושקע');
+  if(pk>0 && mp.post==='shift') L.push('• החזרי הלוואות הגמח שאתה משלם: '+fmt(pk)+' ₪. בשוק ההון אין הלוואה. מתוכם '+fmt(mp.sum)+' ₪ היו באים אחרי החתונה האחרונה, ולכן הם מוקדמים ומפוזרים שווה בכל חודש עד החתונה האחרונה. סך התשלומים שלך לא משתנה');
+  else if(pk>0 && mp.post==='stop') L.push('• החזרי הלוואות הגמח שאתה משלם: '+fmt(pk)+' ₪. בשוק ההון אין הלוואה. '+fmt(mp.sum)+' ₪ מהם היו באים אחרי החתונה האחרונה ולכן לא נכנסים לשוק ההון: ההשוואה מסתיימת בחתונה האחרונה, ושוק ההון עולה לך פחות');
+  else if(pk>0) L.push('• החזרי הלוואות הגמח שאתה משלם: '+fmt(pk)+' ₪. בשוק ההון אין הלוואה, ולכן הכסף הזה מושקע');
+  if(lp>0) L.push('• הלוואות נוספות: '+fmt(li)+' ₪ נכנסים לתיק, ואת ההחזר שלהן ('+fmt(lp)+' ₪) אתה משלם בנפרד, והוא אינו מושקע');
   if(A.past.undated.length) L.push('<span style="color:#BA7517;">⚠️ אין תאריך תחילת תרומה עבור '+A.past.undated.map(escH).join(', ')+'. התרומות ששולמו עד היום חושבו כאילו שולמו ממש לפני תחילת החישוב, ולכן הן לא צמחו. אפשר להוסיף תאריך בשלב 1 של המחשבון.</span>');
   return L.join('<br>');
 }
@@ -2882,7 +2882,7 @@ function clearStorage() {
   <div class="gm-modal" style="max-width:520px;" role="dialog" aria-modal="true" aria-labelledby="gmBoostT">
     <button class="gm-x" onclick="closeGm()" aria-label="סגירה">×</button>
     <h3 id="gmBoostT">מה זה בוסט?</h3>
-    <div class="gm-sub">הלוואה בריבית נמוכה שמוזרמת לקופת הגמל, כדי שהכסף ימשיך לצמוח ולעזור בהחזרים. הלקיחה מתחילה לפני החתונות, וההחזר נעשה מהכיס, חודש אחרי חודש.</div>
+    <div class="gm-sub">הלוואה בריבית נמוכה שמוזרמת לקופת הגמל, כדי שהכסף ימשיך לצמוח ולעזור בהחזרים. הלקיחה מתחילה לפני החתונות, וההחזר נעשה על ידך, חודש אחרי חודש.</div>
     <div class="gm-sub">הכפתור "הוסף דוגמה" מוסיף ארבע הלוואות של 20,000 ₪ בריבית 5.5%, ב-86 תשלומים, שנלקחות בהפרש של שנה זו מזו. אפשר לערוך כל שורה, או להסיר את כולן בלחיצה אחת.</div>
     <div class="gm-priv" style="background:#fff8e1;border-color:#e6b84a;color:#7a5b00;">⚠ הסכומים, הריבית ומספר התשלומים הם ברירות מחדל לדוגמה, ולא תנאים שפורסמו. <b>יש לברר מול משיאים אם ההצעה הזו עדיין קיימת ובאילו תנאים.</b></div>
     <div class="gm-actions"><button class="gm-secondary" onclick="closeGm()">הבנתי</button></div>
