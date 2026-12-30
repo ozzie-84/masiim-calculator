@@ -101,6 +101,14 @@ body { font-family: 'Heebo', -apple-system, sans-serif; background: #f0f2f5; col
 .fold { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; margin-bottom: 10px; text-align: right; }
 .fold summary { list-style: none; cursor: pointer; padding: 16px 20px; font-size: 16px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 10px; }
 .fold summary::-webkit-details-marker { display: none; }
+.gm-child > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gm-child > summary::-webkit-details-marker { display: none; }
+.gm-name { font-size: 14px; font-weight: 700; color: #1D9E75; }
+.gm-meta { font-size: 12px; color: #777; flex: 1; min-width: 140px; }
+.gm-arrow { margin-inline-start: auto; color: #1D9E75; font-size: 14px; transition: transform var(--dur, .2s); }
+.gm-child[open] > .gm-sum .gm-arrow { transform: rotate(180deg); }
+.gm-child > summary:focus-visible { outline: 2px solid #1D9E75; outline-offset: 3px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .gm-arrow { transition: none; } }
 .fold summary::after { content: ''; width: 9px; height: 9px; border-left: 2px solid #e6b84a; border-bottom: 2px solid #e6b84a; transform: rotate(-45deg); transition: transform 0.2s; margin-inline-start: auto; flex-shrink: 0; }
 .fold[open] summary::after { transform: rotate(135deg); }
 .fold summary:focus-visible { outline: 2px solid #e6b84a; outline-offset: 2px; border-radius: 14px; }
@@ -769,6 +777,7 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   html[data-theme="dark"] .seg button { background: #1e2639; color: #a5b4fc; }
   html[data-theme="dark"] .seg button.on { background: #6366f1; color: #fff; }
   html[data-theme="dark"] .when-hint { color: #a5b4fc; }
+  html[data-theme="dark"] .gm-meta { color: #9aa6c0; }
   html[data-theme="dark"] .gm-modal { background: #1a2133; color: #e6e9f2; }
   html[data-theme="dark"] .gm-x { background: #2d3650; color: #e6e9f2; }
   html[data-theme="dark"] .gm-modal select { background: #1e2639; border-color: #2d3650; color: #e6e9f2; }
@@ -2010,12 +2019,13 @@ function showCompare() {
   // עדכן שורות ילדים בגמח בלבד – עם כל השדות
   document.getElementById('cmp-gmach-rows').innerHTML = '';
   ch.forEach(c => {
-    const row = document.createElement('div');
+    const row = document.createElement('details');
+    row.className = 'gm-child';
     row.style.cssText = 'background:#fafafa;border-radius:8px;padding:10px 12px;border:1px solid #eee;margin-bottom:10px;';
-    const inp = (id,val,step,ph) => `<div style="margin-bottom:6px;"><label style="display:block;font-size:11px;font-weight:600;color:#888;margin-bottom:3px;">${ph||''}</label><input type="number" id="${id}" value="${val}" step="${step||1}" oninput="runCompare()" style="padding:7px 9px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit;width:100%;"></div>`;
+    const inp = (id,val,step,ph) => `<div style="margin-bottom:6px;"><label style="display:block;font-size:11px;font-weight:600;color:#888;margin-bottom:3px;">${ph||''}</label><input type="number" id="${id}" value="${val}" step="${step||1}" oninput="updateGmachSummary('${c.id}');runCompare()" style="padding:7px 9px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit;width:100%;"></div>`;
     row.innerHTML =
-      `<div style="font-size:14px;font-weight:700;color:#1D9E75;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #eee;">${c.name}</div>
-       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      `<summary class="gm-sum"><span class="gm-name">${escH(c.name)}</span><span class="gm-meta" id="gcs_${c.id}"></span><span class="gm-arrow" aria-hidden="true">▾</span></summary>
+       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #eee;">
         ${inp('gcl_'+c.id, c.loan, 10000, 'הלוואה (₪)')}
         ${inp('gcy_'+c.id, c.year, 1, 'שנת ייעוד')}
         ${inp('gcp_'+c.id, c.payments, 10, 'תשלומים')}
@@ -2025,6 +2035,7 @@ function showCompare() {
        </div>
        <div style="margin-top:4px;">${inp('gcdt_'+c.id, c.donT, 500, 'סה״כ תרומה נדרשת (₪)')}</div>`;
     document.getElementById('cmp-gmach-rows').appendChild(row);
+    updateGmachSummary(c.id);
   });
 
   // עדכן שורות ילדים בהשקעה בלבד
@@ -2337,6 +2348,11 @@ function setMktMode(mode){
   document.getElementById('mm-auto').classList.toggle('on', a);
   document.getElementById('mm-manual').classList.toggle('on', !a);
   resetWithdrawals();
+}
+function updateGmachSummary(id){
+  const el=document.getElementById('gcs_'+id); if(!el) return;
+  const v=k=>+((document.getElementById(k+'_'+id)||{}).value)||0;
+  el.textContent=(v('gcy')||'')+' · הלוואה '+fmt(v('gcl'))+' ₪ · '+v('gcp')+' תשלומים';
 }
 function resetWithdrawals(){
   document.querySelectorAll('[id^="icw_"]').forEach(e=>{delete e.dataset.manual;});
