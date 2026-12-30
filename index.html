@@ -237,6 +237,11 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 .loans-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .loans-btns .btn-add { flex: 1; min-width: 160px; }
 .btn-boost { font-family: inherit; font-weight: 700; font-size: 13.5px; border: 1.5px solid #e6b84a; background: #fff8e1; color: #7a5b00; border-radius: 10px; padding: 10px 16px; cursor: pointer; }
+.boost-wrap { display: inline-flex; align-items: stretch; gap: 6px; }
+.help-btn { font-family: inherit; font-weight: 800; font-size: 15px; width: 38px; border-radius: 10px; border: 1.5px solid #e6b84a; background: #fff; color: #7a5b00; cursor: pointer; }
+.help-btn:hover { background: #fdefc0; }
+.btn-boost.remove { background: #fff; border-color: #e0a0a0; color: #b91c1c; }
+.btn-boost.remove:hover { background: #fde8e8; }
 .btn-boost:hover { background: #fdefc0; }
 .loans-total { margin-top: 12px; font-size: 13px; background: #f6f7fb; border-radius: 10px; padding: 10px 14px; color: #445; display: none; }
 .extra-row .when-hint { white-space: normal; }
@@ -353,6 +358,8 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 .step-next:hover { filter: brightness(1.05); }
 .step-back { background: none; border: none; color: #778; font-family: inherit; font-size: 13px; cursor: pointer; padding: 8px 4px; }
 .step-back:hover { color: #1a1a2e; }
+.step-close { background: none; border: 1.5px solid #d5d8e2; color: #667; font-family: inherit; font-weight: 600; font-size: 13px; padding: 9px 18px; border-radius: 10px; cursor: pointer; }
+.step-close:hover { background: #f0f1f6; color: #1a1a2e; }
 .step-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .step-actions button { font-family: inherit; font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 9px; border: 1.5px solid #1a1a2e; background: #fff; color: #1a1a2e; cursor: pointer; }
 @media (max-width: 700px) {
@@ -766,6 +773,9 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   html[data-theme="dark"] .gm-secondary { background: #1e2639; color: #cdd5e6; border-color: #2d3650; }
   html[data-theme="dark"] .prog-btn,html[data-theme="dark"] .btn-import { background: rgba(99,102,241,0.18); border-color: #4b4fa8; color: #a5b4fc; }
   html[data-theme="dark"] .loans-sub,html[data-theme="dark"] .loans-empty { color: #9aa6c0; }
+  html[data-theme="dark"] .help-btn { background: rgba(230,184,74,0.14); color: #e6b84a; }
+  html[data-theme="dark"] .btn-boost.remove { background: transparent; border-color: #c06060; color: #f08a8a; }
+  html[data-theme="dark"] #gmBoost .gm-priv { background: rgba(230,184,74,0.14) !important; border-color: #e6b84a !important; color: #e6b84a !important; }
   html[data-theme="dark"] .btn-boost { background: rgba(230,184,74,0.14); border-color: #e6b84a; color: #e6b84a; }
   html[data-theme="dark"] .loans-total { background: #1e2639; color: #cdd5e6; }
   html[data-theme="dark"] .pay-title { color: #4dd9a8; }
@@ -795,6 +805,8 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   html[data-theme="dark"] .stepper .s { border-top-color: #2d3650; color: #8793b0; }
   html[data-theme="dark"] .stepper .s.done { border-top-color: #1D9E75; color: #4dd9a8; }
   html[data-theme="dark"] .stepper .s.cur { border-top-color: #e6b84a; color: #e6e9f2; }
+  html[data-theme="dark"] .step-close { border-color: #2d3650; color: #9aa6c0; }
+  html[data-theme="dark"] .step-close:hover { background: #1e2639; color: #e6e9f2; }
   html[data-theme="dark"] .step-back { color: #9aa6c0; }
   html[data-theme="dark"] .step-back:hover { color: #e6e9f2; }
   html[data-theme="dark"] .step-actions button { background: #1e2639; border-color: #4a5578; color: #e6e9f2; }
@@ -1028,7 +1040,7 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
   </div>
 </div>
 
-    <div class="step-nav"><span></span><button class="step-next" onclick="nextStep(1)">המשך לקופה וההשקעה ←</button></div>
+    <div class="step-nav"><span></span><button type="button" class="step-close" onclick="toggleStep(1)">סגירה ▴</button><button class="step-next" onclick="nextStep(1)">המשך לקופה וההשקעה ←</button></div>
   </div>
 </section>
 
@@ -1090,7 +1102,7 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
   <p class="pay-title">איך משלמים את ההחזר אחרי החתונות?</p>
   <div class="pay-modes">
     <button type="button" class="pay-mode on" id="pmChild" onclick="setPayMode('child')"><b><i></i>משיכה קבועה לכל ילד</b><p>הקופה משלמת סכום קבוע על כל הלוואה, ואתה משלם את היתרה והתרומה. התשלום שלך משתנה לאורך הזמן.</p></button>
-    <button type="button" class="pay-mode" id="pmFixed" onclick="setPayMode('fixed')"><b><i></i>תשלום חודשי קבוע מהכיס</b><p>אתה קובע סכום אחד לחודש. הוא כולל את התרומה לגמח כל עוד היא קיימת, והקופה משלימה את השאר.</p></button>
+    <button type="button" class="pay-mode" id="pmFixed" onclick="setPayMode('fixed')"><b><i></i>תשלום חודשי קבוע מהכיס</b><p>אתה קובע סכום אחד לחודש מהחתונה הראשונה. הוא כולל את התרומה לגמח, את החזרי ההלוואות ואת החלק שלך בהחזר הילדים, והקופה משלימה את השאר.</p></button>
   </div>
   <div class="slider-field" id="optChild">
     <div class="slider-top">
@@ -1102,9 +1114,9 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
     <div class="slider-hint" id="fundDrawHint">זהו סכום נטו שמגיע לפרעון · הקופה תמשוך יותר בגלל מס</div>
   </div>
   <div class="slider-field" id="optFixed" style="display:none;">
-    <div class="pay-explain">ℹ️ התשלום הקבוע כולל את התרומה. כשהתרומה נגמרת, אותו סכום ממשיך ללכת להחזר ההלוואות, והקופה צריכה לממן פחות. הבוסט וההלוואות הנוספות אינם חלק מהתשלום הקבוע.</div>
+    <div class="pay-explain">ℹ️ התשלום הקבוע הוא כל מה שאתה משלם מהכיס בכל חודש אחרי החתונה הראשונה: תרומה לגמח, החזר הלוואות (בנק, בוסט) והחלק שלך בהחזר הילדים. כשתרומה או הלוואה נגמרות, אותו סכום ממשיך ללכת להחזר הילדים, והקופה צריכה לממן פחות.</div>
     <div class="slider-top">
-      <span class="slider-label">תשלום חודשי קבוע מהכיס (מהחתונה הראשונה)</span>
+      <span class="slider-label">תשלום חודשי קבוע מהכיס (מהחתונה הראשונה, כולל תרומה והחזר הלוואות)</span>
       <span class="slider-val"><input type="number" id="fixedPayVal" class="sv-in" value="0" min="0" step="10" inputmode="numeric" aria-label="הזנת סכום מדויק" oninput="svFromNum('fixedPay','fixedPayVal')"> ₪</span>
     </div>
     <input type="range" id="fixedPay" min="0" max="6000" step="1" value="0" oninput="svFromSlider('fixedPay','fixedPayVal',10)">
@@ -1113,7 +1125,7 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
   <div class="fund-alert" id="fundAlert"></div>
 </div>
 
-    <div class="step-nav"><button class="step-back" onclick="goStep(1)">→ חזרה</button><button class="step-next" onclick="nextStep(2)">המשך להלוואות ←</button></div>
+    <div class="step-nav"><button class="step-back" onclick="goStep(1)">→ חזרה</button><button type="button" class="step-close" onclick="toggleStep(2)">סגירה ▴</button><button class="step-next" onclick="nextStep(2)">המשך להלוואות ←</button></div>
   </div>
 </section>
 
@@ -1134,12 +1146,12 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
   <div id="loansEmpty" class="loans-empty">עדיין לא הוספת הלוואות. אפשר לדלג על השלב הזה.</div>
   <div class="loans-btns">
     <button class="btn-add" onclick="addExtraLoan();calc()">+ הוסף הלוואה</button>
-    <button class="btn-boost" type="button" onclick="addBoostLoans()">⚡ הוסף את הבוסט של משיאים (4 הלוואות)</button>
+    <span class="boost-wrap"><button class="btn-boost" type="button" id="boostBtn" onclick="toggleBoost()">⚡ הוסף דוגמה: בוסט של משיאים (4 הלוואות)</button><button class="help-btn" type="button" onclick="openBoostInfo()" aria-label="מה זה בוסט?" title="מה זה בוסט?">?</button></span>
   </div>
   <div class="loans-total" id="loansTotal"></div>
 </div>
 
-    <div class="step-nav"><button class="step-back" onclick="goStep(2)">→ חזרה</button><button class="step-next" onclick="nextStep(3)">הצג תוצאות ←</button></div>
+    <div class="step-nav"><button class="step-back" onclick="goStep(2)">→ חזרה</button><button type="button" class="step-close" onclick="toggleStep(3)">סגירה ▴</button><button class="step-next" onclick="nextStep(3)">הצג תוצאות ←</button></div>
   </div>
 </section>
 
@@ -1191,7 +1203,7 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
   <div class="chart-wrap"><canvas id="balanceChart"></canvas></div>
 </div>
 
-    <div class="step-nav"><button class="step-back" onclick="goStep(3)">→ חזרה</button><span class="step-actions"><button onclick="window.print()">🖨️ הדפסה</button><button onclick="showCompare()">📊 השוואה מול השקעה בשוק / גמח בלבד</button><button onclick="goStep(1)">✎ עריכת הנתונים</button></span></div>
+    <div class="step-nav"><button class="step-back" onclick="goStep(3)">→ חזרה</button><button type="button" class="step-close" onclick="toggleStep(4)">סגירה ▴</button><span class="step-actions"><button onclick="window.print()">🖨️ הדפסה</button><button onclick="showCompare()">📊 השוואה מול השקעה בשוק / גמח בלבד</button><button onclick="goStep(1)">✎ עריכת הנתונים</button></span></div>
   </div>
 </section>
 
@@ -1441,6 +1453,8 @@ function loadSampleData(){
   addChild('מרים',  200000, 2035, 100, 12000, 200, 5000, 24000);
   addChild('דוד',   200000, 2038, 100, 12000, 200, 2000, 24000);
   addExtraLoan('הלוואה מהבנק',50000,4,84,0);
+  payMode='fixed';
+  const fp=document.getElementById('fixedPay');if(fp)fp.value=1600;
 }
 function showCalc(){
   document.getElementById('page-landing').style.display='none';
@@ -1617,12 +1631,13 @@ function clearAllChildren(){
   calc();
 }
 
-function addExtraLoan(name,amount,rate,payments,offset){
-  if(extraCount>=10){alert('מקסימום 10 הלוואות');return;}
+function addExtraLoan(name,amount,rate,payments,offset,boostIdx){
+  if(document.querySelectorAll('.extra-row').length>=10){alert('מקסימום 10 הלוואות');return;}
   name=name||''; amount=amount||50000; rate=(rate===undefined||rate===null||rate==='')?4:rate; payments=payments||60; offset=offset||0;
   const id=extraCount++;
   const div=document.createElement('div');
   div.className='extra-row'; div.id='erow_'+id;
+  if(boostIdx)div.dataset.boost=boostIdx;
   div.innerHTML=
     '<button class="btn-remove" onclick="delExtra(\'erow_'+id+'\')">×</button>'+
     '<div class="el-field"><label class="mobile-label">שם / מקור</label><input type="text" id="en'+id+'" value="'+String(name).replace(/"/g,'&quot;')+'" placeholder="הלוואה מהבנק" oninput="updE('+id+');calc()"></div>'+
@@ -1633,12 +1648,33 @@ function addExtraLoan(name,amount,rate,payments,offset){
     '<div class="el-field"><label class="mobile-label">החזר חודשי</label><input type="text" id="em'+id+'" readonly></div>';
   document.getElementById('extraLoanRows').appendChild(div);
   updE(id);
+  refreshBoostBtn();
 }
 function addBoostLoans(){
   if(document.querySelectorAll('.extra-row').length+4>10){alert('אפשר עד 10 הלוואות');return;}
-  for(let b=0;b<4;b++)addExtraLoan('הלוואת בוסט '+(b+1),20000,5.5,86,6+12*b);
+  for(let b=0;b<4;b++)addExtraLoan('הלוואת בוסט '+(b+1),20000,5.5,86,6+12*b,b+1);
   calc();
 }
+function boostRows(){return Array.from(document.querySelectorAll('.extra-row[data-boost]'));}
+function refreshBoostBtn(){
+  const b=document.getElementById('boostBtn');if(!b)return;
+  const n=boostRows().length;
+  b.classList.toggle('remove',n>0);
+  b.textContent=n>0?'✕ הסר את הבוסט ('+n+' הלוואות)':'⚡ הוסף דוגמה: בוסט של משיאים (4 הלוואות)';
+}
+function toggleBoost(){
+  const rows=boostRows();
+  if(!rows.length){addBoostLoans();return;}
+  const g=(k,id)=>(document.getElementById(k+id)||{}).value;
+  const edited=rows.some(r=>{
+    const id=r.id.replace('erow_',''),i=+r.dataset.boost;
+    return g('en',id)!=='הלוואת בוסט '+i||+g('ea',id)!==20000||+g('er',id)!==5.5||+g('ep',id)!==86||+g('es',id)!==6+12*(i-1);
+  });
+  if(edited&&!confirm('חלק משורות הבוסט נערכו. להסיר את כולן?'))return;
+  rows.forEach(r=>r.remove());
+  calc();
+}
+function openBoostInfo(){document.getElementById('gmBoost').classList.add('open');}
 function updE(id){
   const g=k=>document.getElementById(k+id);
   const a=+(g('ea')||{}).value||0,r=+(g('er')||{}).value||0,p=+(g('ep')||{}).value||60,el=g('em');
@@ -1646,7 +1682,7 @@ function updE(id){
   const h=g('esh'),o=Math.max(0,Math.round(+(g('es')||{}).value||0));
   if(h)h.textContent=(o===0?'מיד · ':'בעוד '+o+' חודשים · ')+monthLabel(o+1,startYearVal());
 }
-function updateLoanHints(){document.querySelectorAll('.extra-row').forEach(r=>updE(r.id.replace('erow_','')));}
+function updateLoanHints(){document.querySelectorAll('.extra-row').forEach(r=>updE(r.id.replace('erow_','')));refreshBoostBtn();}
 function delExtra(id){const el=document.getElementById(id);if(el){el.remove();calc();}}
 
 function getChildren(){
@@ -1693,9 +1729,9 @@ function runEngine(P){
       }
     }});
     if(fixed&&live){
-      // תשלום קבוע מהכיס שכולל את התרומה; הקופה משלימה את שאר ההחזר, עד שהיא נגמרת
-      const Xe=Math.max(fixedPay,donPay);
-      let net=Math.min(F,Math.max(0,F+donPay-Xe)),gross=net/(1-taxRate);
+      // תשלום קבוע מהכיס שכולל את התרומה, את החזרי ההלוואות הנוספות ואת החלק שלך בהחזר הילדים; הקופה משלימה את שאר החזר הגמח, עד שהיא נגמרת
+      const Xe=Math.max(fixedPay,donPay+loanPay);
+      let net=Math.min(F,Math.max(0,F+donPay+loanPay-Xe)),gross=net/(1-taxRate);
       const avail=Math.max(balance,0);
       if(gross>avail){gross=avail;net=gross*(1-taxRate);exm=true;if(exhaust===null)exhaust=m;}
       fundW=gross;pocketR=F-net;totalTaxPaid+=(gross-net);
@@ -1728,7 +1764,7 @@ function buildEngineParams(){
 function autoFixedPay(){
   const P=buildEngineParams();
   if(!P.children.length)return;
-  let lo=0,hi=P.children.reduce((s,c)=>s+c.mr,0)+P.children.reduce((s,c)=>s+c.donM,0);
+  let lo=0,hi=P.children.reduce((s,c)=>s+c.mr,0)+P.children.reduce((s,c)=>s+c.donM,0)+P.extraLoans.reduce((s,l)=>s+l.mp,0);
   P.fixedPay=0;
   if(runEngine(P).exhaust===null){hi=0;}
   else for(let i=0;i<40;i++){const mid=(lo+hi)/2;P.fixedPay=mid;if(runEngine(P).exhaust===null)hi=mid;else lo=mid;}
@@ -1739,8 +1775,8 @@ function autoFixedPay(){
 
 function renderFundAlert(eng,sYear,fixed,fixedPay,children){
   let h='';
-  const D0=children.reduce((s,c)=>s+(c.donML>0?c.donM:0),0);
-  if(fixed&&fixedPay<D0)h+='<div class="alert info">ℹ️ התשלום הקבוע נמוך מסכום התרומה ('+fmt(D0)+' ₪ לחודש). התרומה היא חובה, ולכן בתקופת התרומה אתה משלם לפחות '+fmt(D0)+' ₪.</div>';
+  const D0=children.reduce((s,c)=>s+(c.donML>0?c.donM:0),0)+getExtraLoans().reduce((s,l)=>s+l.mp,0);
+  if(fixed&&fixedPay<D0)h+='<div class="alert info">ℹ️ התשלום הקבוע נמוך מסכום התרומה והחזרי ההלוואות ('+fmt(D0)+' ₪ לחודש). אלה תשלומי חובה, ולכן בתקופה שבה הם פעילים אתה משלם לפחות '+fmt(D0)+' ₪.</div>';
   if(eng.exhaust!==null){
     h+='<div class="alert warn">⚠ <b>הקופה נגמרת ב'+monthLabel(eng.exhaust,sYear)+'</b>, לפני שכל ההלוואות נפרעות. '+(fixed?'מאותו חודש ההחזר המלא על חשבונך (השורות המסומנות באדום בטבלה). כדאי להגדיל את התשלום הקבוע או ללחוץ על "חשב לי אוטומטית".':'בשיטה הזו המחשבון ממשיך למשוך גם כשאין כסף, ולכן היתרה יורדת למינוס. כדאי להקטין את המשיכה לכל ילד או להגדיל את ההפקדה.')+'</div>';
   } else h+='<div class="alert ok">✓ הקופה מכסה את כל ההחזרים.</div>';
@@ -1816,7 +1852,7 @@ function calc(){
   if(totalDonTotal>0) nsHtml+='<div class="summary-row"><span class="s-label">תרומות גמח (סך כל היחידות)</span><span>'+fmt(totalDonTotal)+' ₪</span></div>';
   extraLoans.forEach(l=>{nsHtml+='<div class="summary-row"><span class="s-label">החזר הלוואה – '+l.name+' ('+l.pmts+' × '+fmt(l.mp)+' ₪)</span><span>'+fmt(l.total)+' ₪</span></div>';});
   if(fixed){
-    nsHtml+='<div class="summary-row"><span class="s-label">פרעון הלוואות גמח על חשבונך (תשלום חודשי קבוע '+fmt(fixedPay)+' ₪, אחרי המענק)</span><span>'+fmt(sumLoanPocket)+' ₪</span></div>';
+    nsHtml+='<div class="summary-row"><span class="s-label">פרעון הלוואות גמח על חשבונך (החלק שלך בתשלום החודשי הקבוע, אחרי המענק)</span><span>'+fmt(sumLoanPocket)+' ₪</span></div>';
   } else {
     // 100 תשלומים מלאים לכל ילד
     children.forEach(c=>{
@@ -2471,7 +2507,8 @@ function saveToStorage() {
           amt:  document.getElementById('ea'+id)?.value||'',
           rate: document.getElementById('er'+id)?.value||'',
           pmts: document.getElementById('ep'+id)?.value||'',
-          off:  document.getElementById('es'+id)?.value||'0'
+          off:  document.getElementById('es'+id)?.value||'0',
+          b:    +row.dataset.boost||0
         };
       })
     };
@@ -2511,11 +2548,11 @@ function loadFromStorage() {
 
     // הלוואות נוספות
     if(data.extraLoans) data.extraLoans.forEach(l=>{
-      addExtraLoan(l.name, +l.amt, +l.rate, +l.pmts, +l.off||0);
+      addExtraLoan(l.name, +l.amt, +l.rate, +l.pmts, +l.off||0, +l.b||0);
     });
     // נתונים ישנים שנשמרו עם הלוואת בוסט נפרדת: ממירים אותם לשורות הלוואה רגילות
     if(!data.v && data.boostEnabled!==false && +data.boostCount>0){
-      for(let b=0;b<+data.boostCount;b++) addExtraLoan('הלוואת בוסט '+(b+1), +data.boostAmt||20000, +data.boostRate||5.5, +data.boostPayments||86, 6+12*b);
+      for(let b=0;b<+data.boostCount;b++) addExtraLoan('הלוואת בוסט '+(b+1), +data.boostAmt||20000, +data.boostRate||5.5, +data.boostPayments||86, 6+12*b, b+1);
     }
 
     return true;
@@ -2549,6 +2586,17 @@ function clearStorage() {
     <div class="gm-res" id="gmRes"></div>
     <div class="gm-actions"><button class="gm-primary" onclick="gmApply()">מלא את שדות הילד</button><button class="gm-secondary" onclick="closeGm()">ביטול</button></div>
     <div class="gm-note">המספרים נלקחו מהמחשבון באתר הגמח המרכזי (glb.org.il) ונכונים לתאריך הבדיקה. ההלוואה והמענק לפי סכום ההלוואה של הילד, באותו יחס כמו בטבלאות הגמח. הגמח אינו מתחייב להלוואה או למענק, והתנאים המחייבים הם בתקנון שלו. <a href="https://glb.org.il/%D7%AA%D7%95%D7%9B%D7%A0%D7%99%D7%95%D7%AA-%D7%94%D7%92%D7%9E%D7%97/" target="_blank" rel="noopener">לאתר הגמח</a></div>
+  </div>
+</div>
+
+<div class="gm-overlay" id="gmBoost" onclick="if(event.target===this)closeGm()">
+  <div class="gm-modal" style="max-width:520px;" role="dialog" aria-modal="true" aria-labelledby="gmBoostT">
+    <button class="gm-x" onclick="closeGm()" aria-label="סגירה">×</button>
+    <h3 id="gmBoostT">מה זה בוסט?</h3>
+    <div class="gm-sub">הלוואה בריבית נמוכה שמוזרמת לקופת הגמל, כדי שהכסף ימשיך לצמוח ולעזור בהחזרים. הלקיחה מתחילה לפני החתונות, וההחזר נעשה מהכיס, חודש אחרי חודש.</div>
+    <div class="gm-sub">הכפתור "הוסף דוגמה" מוסיף ארבע הלוואות של 20,000 ₪ בריבית 5.5%, ב-86 תשלומים, שנלקחות בהפרש של שנה זו מזו. אפשר לערוך כל שורה, או להסיר את כולן בלחיצה אחת.</div>
+    <div class="gm-priv" style="background:#fff8e1;border-color:#e6b84a;color:#7a5b00;">⚠ הסכומים, הריבית ומספר התשלומים הם ברירות מחדל לדוגמה, ולא תנאים שפורסמו. <b>יש לברר מול משיאים אם ההצעה הזו עדיין קיימת ובאילו תנאים.</b></div>
+    <div class="gm-actions"><button class="gm-secondary" onclick="closeGm()">הבנתי</button></div>
   </div>
 </div>
 
