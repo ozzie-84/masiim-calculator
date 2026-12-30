@@ -2280,7 +2280,18 @@ function runCompare() {
     const tax = taxOn ? (+(((document.getElementById(pcm?'pc-tax-rate':'cmp-tax-rate')||{}).value)||16))/100 : 0;
     const w = {};
     ch.forEach(c => { const el = document.getElementById((pcm?'icp_':'icw_')+c.id); if (el && el.dataset.manual === '1') w[c.id] = Math.max(0, +el.value || 0); });
-    const res = simMarketAuto(trackA, {rateM, tax, perChild: pcm, w});
+    updateWruleExplain();
+    const wrule = pcm ? 'roll' : ((document.getElementById('cmp-wrule')||{}).value || 'roll');
+    const wg = wrule === 'rise' ? Math.max(0, Math.min(50, +((document.getElementById('cmp-wg')||{}).value) || 0)) / 100 : 0;
+    const post = (document.getElementById('cmp-post')||{}).value || 'shift';
+    const res = simMarketAuto(trackA, {rateM, tax, perChild: pcm, w, rule: wrule, g: wg, post});
+    window.mktPost = {post: res.post, sum: res.postSum};
+    const rEl = document.getElementById('cmp-w-ratio');
+    if (rEl) {
+      const ord = trackA.kids.slice().sort((a,b)=>a.lm-b.lm);
+      const f1 = res.perKid[ord[0] && ord[0].id], fl = res.perKid[ord[ord.length-1] && ord[ord.length-1].id];
+      rEl.textContent = (!pcm && ord.length > 1 && f1 > 0 && fl !== undefined) ? 'הילד האחרון מקבל '+fmt(fl)+' ₪ מול '+fmt(f1)+' ₪ לילד הראשון (פי '+(fl/f1).toFixed(1)+')' : '';
+    }
     ch.forEach(c => { const el = document.getElementById((pcm?'icp_':'icw_')+c.id); if (el && el.dataset.manual !== '1' && document.activeElement !== el) el.value = res.defaults[c.id] !== undefined ? res.defaults[c.id] : 0; });
     if (pcm) {
       dGross = res.gross; dFinalBal = res.asset; dNetTotal = res.net; dMaxPocket = res.peak; dReceived = res.received; dPerKid = res.perKid; dBalByYear = res.balByYear;
@@ -2420,6 +2431,18 @@ function setMktMode(mode){
   document.getElementById('mm-manual').classList.toggle('on', !a);
   resetWithdrawals();
 }
+const WRULE_TEXT={
+  roll:'בכל חתונה הילד מקבל חלק שווה ממה שיש בקופה באותו רגע (אחרי מס), מחולק בין הילדים שעוד לא נישאו. הילדים הצעירים מקבלים יותר, כי הכסף ממשיך לצמוח. לא צריך לדעת מראש כמה יצטבר, ואם ילד שצפוי לא נולד, חלקו עובר לילדים שנשארו.',
+  equal:'המחשבון מחפש את הסכום הגבוה ביותר שאפשר לתת לכל ילד, כך שהקופה תספיק בכל חתונה. כל הילדים מקבלים אותו סכום. בדרך כלל נשאר כסף בקופה בסוף, כי הסכום מוגבל לפי מה שיש בחתונה הראשונה.',
+  rise:'כל ילד מקבל אחוז קבוע יותר מהילד שלפניו, והמחשבון מחפש את הסכום לילד הראשון כך שהקופה תספיק לכולם. ככל שהעלייה גבוהה יותר נשאר פחות כסף בסוף, אבל הילדים הראשונים מקבלים פחות.'
+};
+function updateWruleExplain(){
+  const sel=document.getElementById('cmp-wrule'); if(!sel) return;
+  const box=document.getElementById('cmp-wg-box'), ex=document.getElementById('cmp-wrule-explain');
+  if(box) box.style.display = sel.value==='rise' ? 'inline-flex' : 'none';
+  if(ex) ex.textContent = WRULE_TEXT[sel.value] || '';
+}
+function onWruleChange(){ updateWruleExplain(); resetWithdrawals(); }
 function resetWithdrawals(){
   document.querySelectorAll('[id^="icw_"],[id^="icp_"]').forEach(e=>{delete e.dataset.manual;});
   runCompare();
@@ -2434,7 +2457,10 @@ function mktAutoInfo(A){
   if(dep>0) L.push('• הפקדות לקופה (עד החתונה הראשונה): '+fmt(dep)+' ₪');
   if(one>0) L.push('• הפקדות חד-פעמיות: '+fmt(one)+' ₪');
   if(A.past.total>0||don>0) L.push('• תרומות לגמח: '+fmt(A.past.total)+' ₪ ששולמו עד היום (לפי תאריכי ההתחלה) ועוד '+fmt(don)+' ₪ בהמשך');
-  if(pk>0) L.push('• החזרי הלוואות הגמח מהכיס: '+fmt(pk)+' ₪. בשוק ההון אין הלוואה, ולכן הכסף הזה מושקע');
+  const mp=window.mktPost||{};
+  if(pk>0 && mp.post==='shift') L.push('• החזרי הלוואות הגמח מהכיס: '+fmt(pk)+' ₪. בשוק ההון אין הלוואה. מתוכם '+fmt(mp.sum)+' ₪ היו באים אחרי החתונה האחרונה, ולכן הם מוקדמים ומפוזרים שווה בכל חודש עד החתונה האחרונה. סך הכסף שיוצא מהכיס לא משתנה');
+  else if(pk>0 && mp.post==='stop') L.push('• החזרי הלוואות הגמח מהכיס: '+fmt(pk)+' ₪. בשוק ההון אין הלוואה. '+fmt(mp.sum)+' ₪ מהם היו באים אחרי החתונה האחרונה ולכן לא נכנסים לשוק ההון: ההשוואה מסתיימת בחתונה האחרונה, ושוק ההון עולה פחות כסף מהכיס');
+  else if(pk>0) L.push('• החזרי הלוואות הגמח מהכיס: '+fmt(pk)+' ₪. בשוק ההון אין הלוואה, ולכן הכסף הזה מושקע');
   if(lp>0) L.push('• הלוואות נוספות: '+fmt(li)+' ₪ נכנסים לתיק, וההחזר שלהן ('+fmt(lp)+' ₪) יוצא מהכיס ואינו מושקע');
   if(A.past.undated.length) L.push('<span style="color:#BA7517;">⚠️ אין תאריך תחילת תרומה עבור '+A.past.undated.map(escH).join(', ')+'. התרומות ששולמו עד היום חושבו כאילו שולמו ממש לפני תחילת החישוב, ולכן הן לא צמחו. אפשר להוסיף תאריך בשלב 1 של המחשבון.</span>');
   return L.join('<br>');
@@ -2444,9 +2470,23 @@ function mktAutoInfo(A){
 // הלוואות נוספות נכנסות לתיק כקרן והחזרן יוצא מהכיס בלי להיות מושקע. בחתונות נמשך סכום נטו, אחרי מס.
 function simMarketAuto(A, o){
   const r=o.rateM, t=Math.min(0.9,Math.max(0,o.tax||0)), fl=A.flows, past=A.past, mEnd=A.mEnd, sYear=A.sYear, kids=A.kids, K=kids.length, pc=!!o.perChild, W=o.w||{};
-  const out={gross:0,asset:0,net:0,received:0,balByYear:[],defaults:{},perKid:{},warnings:[],shortfall:0,peak:A.maxPocket};
+  const out={gross:0,asset:0,net:0,received:0,balByYear:[],defaults:{},perKid:{},warnings:[],shortfall:0,peak:A.maxPocket,postSum:0,post:''};
   if(!K) return out;
+  if(!pc && (o.rule==='equal'||o.rule==='rise') && !o._inner){
+    // הסכום הגבוה ביותר לילד הראשון, כך שהקופה מספיקה בכל חתונה; כל ילד אחריו מקבל g יותר (g=0: סכום שווה)
+    const g=o.rule==='rise'?Math.max(0,o.g||0):0, order=kids.slice().sort((a,b)=>a.lm-b.lm), pos={}; order.forEach((k,i)=>{pos[k.id]=i;});
+    const amt=(X,k)=>Math.floor(X*Math.pow(1+g,pos[k.id])/1000)*1000;
+    const trial=X=>{ const w2=Object.assign({},W); kids.forEach(k=>{ if(!(k.id in W)) w2[k.id]=amt(X,k); }); return simMarketAuto(A,Object.assign({},o,{_inner:1,rule:'roll',w:w2})); };
+    let lo=0, hi=5e6;
+    for(let it=0; it<45; it++){ const mid=(lo+hi)/2; if(trial(mid).shortfall<=0.5) lo=mid; else hi=mid; }
+    const best=trial(lo); kids.forEach(k=>{ if(!(k.id in W)) best.defaults[k.id]=amt(lo,k); });
+    return best;
+  }
   const pots=pc?kids.map(()=>0):[0]; let resid=0, gross=A.opening||0, received=0, shortfall=0, defFam=0;
+  // תשלומים שבמסלול הגמח באים אחרי החתונה האחרונה: להקדים אותם (סך הכסף זהה) או לא להכניס אותם לשוק ההון
+  const lastLm=Math.max(...kids.map(k=>k.lm)), pm=(o.post==='shift'||o.post==='stop')?o.post:'';
+  let postSum=0; if(pm) for(let m=lastLm+1;m<=mEnd;m++) postSum+=(fl.dep[m]||0)+(fl.don[m]||0)+(fl.pk[m]||0);
+  const extra=(pm==='shift'&&lastLm>0)?postSum/lastLm:0; let peakM=0;
   const addPot=(amt,m)=>{
     if(!amt) return;
     if(!pc){ pots[0]+=amt; return; }
@@ -2463,7 +2503,8 @@ function simMarketAuto(A, o){
     const one=fl.one[m]||0;
     addPot(one+(fl.loanIn[m]||0), m); gross+=one;
     grow();
-    const post=(fl.dep[m]||0)+(fl.don[m]||0)+(fl.pk[m]||0);
+    let post=(fl.dep[m]||0)+(fl.don[m]||0)+(fl.pk[m]||0);
+    if(pm){ post = m<=lastLm ? post+extra : 0; const mo=post+(fl.loanPay[m]||0); if(mo>peakM) peakM=mo; }
     addPot(post, m); gross+=post+(fl.loanPay[m]||0);
     // ברירת המחדל בקופה משפחתית: בכל חתונה, חלק שווה ממה שנצבר באותו רגע (אחרי מס), מחולק בין הילדים שעוד לא נישאו
     if(!pc && kids.some(k=>k.lm===m)){ const left=kids.filter(k=>k.lm>=m).length; defFam=Math.max(0,Math.floor(pots[0]*(1-t)/left/1000)*1000); }
@@ -2480,7 +2521,7 @@ function simMarketAuto(A, o){
     });
     if(m%12===0) out.balByYear.push({year:sYear+Math.floor((m-1)/12), bal:Math.max(0,Math.round(total()))});
   }
-  out.gross=gross; out.asset=Math.max(0,total()); out.net=gross-out.asset; out.received=received; out.shortfall=shortfall;
+  out.gross=gross; out.asset=Math.max(0,total()); out.net=gross-out.asset; out.received=received; out.shortfall=shortfall; out.postSum=postSum; out.post=pm; if(pm) out.peak=peakM;
   return out;
 }
 
@@ -2915,6 +2956,13 @@ function clearStorage() {
     <button id="mm-auto" class="mm-btn on" onclick="setMktMode('auto')">⚡ אוטומטי: אותו כסף כמו במחשבון</button>
     <button id="mm-manual" class="mm-btn" onclick="setMktMode('manual')">✍️ הזנה ידנית</button>
   </div>
+  <div class="mm-aut" style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <span style="font-size:12.5px;font-weight:600;color:#555;">תשלומים שבגמח באים אחרי החתונה האחרונה:</span>
+    <select id="cmp-post" onchange="runCompare()" style="padding:8px 10px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;font-family:inherit;max-width:100%;">
+      <option value="shift">להקדים אותם לפני החתונה האחרונה (אותו סך כסף)</option>
+      <option value="stop">לעצור את ההשוואה בחתונה האחרונה</option>
+    </select>
+  </div>
   <div id="mkt-auto-info" class="mm-aut" style="margin-bottom:16px;padding:10px 14px;background:#f0faf6;border:1px solid #b0ddd0;border-radius:8px;font-size:12.5px;color:#0F6E56;line-height:1.8;"></div>
   <div style="display:flex;gap:0;margin-bottom:18px;border-radius:10px;overflow:hidden;border:1.5px solid #6366f1;">
     <button id="tab-family" onclick="switchInvestTab('family')" style="flex:1;padding:10px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;border:none;background:#6366f1;color:#fff;">🏦 קופה משפחתית</button>
@@ -2948,7 +2996,21 @@ function clearStorage() {
       </div>
     </details>
     <p style="font-size:12px;color:#888;margin-bottom:8px;" id="cmp-invest-note">משיכה נטו בכל חתונה:</p>
-    <div class="mm-aut" id="cmp-w-help" style="font-size:12px;color:#666;line-height:1.7;margin-bottom:8px;">ברירת המחדל (אפשר לשנות כל סכום): בכל חתונה נמשך חלק שווה ממה שנצבר באותו רגע, אחרי מס, מחולק בין הילדים שעוד לא נישאו. שנה סכומים כדי לבדוק תרחישים, למשל פחות לחתונה הראשונה ויותר לאחרונה. <button type="button" onclick="resetWithdrawals()" style="font-family:inherit;font-size:12px;color:#4f46e5;background:#f0f0ff;border:1px solid #c9c9f5;border-radius:8px;padding:3px 10px;cursor:pointer;">↺ חזרה לברירת המחדל</button></div>
+    <div class="mm-aut" id="cmp-w-help" style="margin-bottom:10px;">
+      <div style="font-size:12.5px;font-weight:600;color:#555;margin-bottom:6px;">איך לחלק את הכסף בין הילדים?</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+        <select id="cmp-wrule" onchange="onWruleChange()" style="padding:8px 10px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;font-family:inherit;max-width:100%;">
+          <option value="roll">לפי מה שנצבר בכל חתונה</option>
+          <option value="equal">סכום שווה לכל הילדים</option>
+          <option value="rise">סכום שעולה מילד לילד</option>
+        </select>
+        <span id="cmp-wg-box" style="display:none;align-items:center;gap:6px;font-size:12.5px;color:#666;">כל ילד מקבל
+          <input type="number" id="cmp-wg" value="10" step="1" min="0" max="50" oninput="runCompare()" style="width:64px;padding:6px 8px;font-size:13px;border:1.5px solid #e0e0e0;border-radius:8px;font-family:inherit;"> % יותר מהקודם</span>
+      </div>
+      <div id="cmp-wrule-explain" style="font-size:12px;color:#666;line-height:1.7;margin-bottom:6px;"></div>
+      <div id="cmp-w-ratio" style="font-size:12.5px;color:#0F6E56;font-weight:600;margin-bottom:6px;"></div>
+      <div style="font-size:12px;color:#666;line-height:1.7;">אפשר לשנות כל סכום ידנית כדי לבדוק תרחישים. <button type="button" onclick="resetWithdrawals()" style="font-family:inherit;font-size:12px;color:#4f46e5;background:#f0f0ff;border:1px solid #c9c9f5;border-radius:8px;padding:3px 10px;cursor:pointer;">↺ חזרה לחישוב האוטומטי</button></div>
+    </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;padding:0 12px;">
       <span style="font-size:11px;font-weight:600;color:#888;">ילד / שנה</span>
       <span style="font-size:11px;font-weight:600;color:#888;">סכום משיכה (₪)</span>
