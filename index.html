@@ -224,6 +224,8 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 .prog-btn, .btn-import { font-family: inherit; font-size: 12.5px; font-weight: 600; color: #4f46e5; background: #f0f0ff; border: 1px solid #c9c9f5; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
 .prog-btn:hover, .btn-import:hover { background: #e4e4ff; }
 .btn-import { white-space: nowrap; padding: 10px 16px; font-size: 13px; border-radius: 10px; }
+.import-top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; padding:10px 12px; background:#f6f6ff; border:1px solid #dcdcf7; border-radius:12px; font-size:13px; color:#4b4b70; }
+@media (max-width: 640px) { .import-top { flex-direction:column; align-items:stretch; text-align:center; } }
 .gm-overlay { position: fixed; inset: 0; background: rgba(15,20,40,0.55); z-index: 200; display: none; align-items: flex-start; justify-content: center; padding: 24px 12px; overflow-y: auto; }
 .gm-overlay.open { display: flex; }
 .gm-modal { background: #fff; border-radius: 16px; max-width: 720px; width: 100%; padding: 22px 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.35); position: relative; }
@@ -407,7 +409,7 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 
 @media print {
   #page-landing { display:none!important; }
-  .gm-overlay,.child-prog,.btn-import,.calc-header-actions,.btn-add,.btn-remove,.slider-card input[type=range],.btn-settings,.btn-auto,.whenbar { display:none!important; }
+  .gm-overlay,.child-prog,.import-top,.btn-import,.calc-header-actions,.btn-add,.btn-remove,.slider-card input[type=range],.btn-settings,.btn-auto,.whenbar { display:none!important; }
   .wiz-top,.step-h,.step-nav { display:none!important; }
   .step-body { display:block!important; padding-top:0!important; }
   .card,.slider-card,.base-card { box-shadow:none; break-inside:avoid; border:1px solid #ddd; margin-bottom:10px; padding:12px 16px; }
@@ -825,6 +827,7 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   html[data-theme="dark"] .pbar { background: #2d3650; }
   html[data-theme="dark"] .pbar .pgap { background: #1a2133; }
   html[data-theme="dark"] .phase-note { color: #9aa6c0; }
+  html[data-theme="dark"] .import-top { background:#1e2639; border-color:#2d3650; color:#9aa6c0; }
   html[data-theme="dark"] .pbar i.ptax { background:repeating-linear-gradient(45deg,#ef4444 0 4px,#7f1d1d 4px 8px); }
   html[data-theme="dark"] .phase-table tr.exh td { background: rgba(220,38,38,0.14); }
 
@@ -1062,6 +1065,7 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
   <div class="step-body">
 <div class="card">
   <p class="card-title">ילדים והלוואות</p>
+  <div class="import-top"><button type="button" class="btn-import" onclick="openImportDialog()">📄 מילוי מדוח הגמח</button><span>יש לך דוח פירוט יחידות מהגמח? אפשר למלא ממנו את הילדים אוטומטית.</span></div>
   <div class="whenbar" id="whenBar">
     <span>מועד ההלוואה מוזן לפי:</span>
     <span class="seg"><button type="button" id="whenY" class="on" onclick="setWhenMode('y')">שנה</button><button type="button" id="whenM" onclick="setWhenMode('m')">חודשים מתחילת החישוב</button></span>
@@ -1073,7 +1077,6 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
   <div id="childrenRows"></div>
   <div style="display:flex;gap:8px;margin-top:6px;">
     <button class="btn-add" style="flex:1;" onclick="addChild();calc()">+ הוסף ילד</button>
-    <button type="button" class="btn-import" onclick="openImportDialog()">📄 מילוי מדוח הגמח</button>
     <button onclick="clearAllChildren()" style="background:#fff0f0;border:1.5px dashed #dc2626;color:#dc2626;padding:10px 16px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;white-space:nowrap;transition:background 0.2s;" onmouseover="this.style.background='#fde0e0'" onmouseout="this.style.background='#fff0f0'">🗑️ נקה דוגמה</button>
   </div>
 </div>
