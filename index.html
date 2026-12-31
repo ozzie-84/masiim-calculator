@@ -344,9 +344,11 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 .pbar { display:flex; height:12px; border-radius:6px; overflow:hidden; background:#eef0f4; min-width:110px; }
 .pbar i { display:block; height:100%; }
 .pbar .pgap { display:block; flex:none; width:3px; height:100%; background:#fff; }
+.pbar i.ptax { background:repeating-linear-gradient(45deg,#ef4444 0 4px,#fecaca 4px 8px); }
 .pbar i.pfund { background:repeating-linear-gradient(45deg,#3b82f6 0 4px,#93c5fd 4px 8px); }
+.phase-legend span.pt::before { background:repeating-linear-gradient(45deg,#ef4444 0 3px,#fecaca 3px 6px); }
 .phase-legend span.pf::before { background:repeating-linear-gradient(45deg,#3b82f6 0 3px,#93c5fd 3px 6px); }
-.phase-table td:last-child, .phase-table th:last-child { width:28%; min-width:150px; }
+.phase-table td:last-child, .phase-table th:last-child { width:240px; min-width:200px; }
 @media (min-width: 641px) { .phase-table td:not(:last-child) { white-space:nowrap; } }
 .phase-note { font-size:12px; color:#777; line-height:1.8; margin-top:12px; }
 .phase-table tr.exh td { background:#fff5f5; }
@@ -823,6 +825,7 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   html[data-theme="dark"] .pbar { background: #2d3650; }
   html[data-theme="dark"] .pbar .pgap { background: #1a2133; }
   html[data-theme="dark"] .phase-note { color: #9aa6c0; }
+  html[data-theme="dark"] .pbar i.ptax { background:repeating-linear-gradient(45deg,#ef4444 0 4px,#7f1d1d 4px 8px); }
   html[data-theme="dark"] .phase-table tr.exh td { background: rgba(220,38,38,0.14); }
 
   /* שלבים */
@@ -1229,18 +1232,18 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
 
 <div class="card">
   <p class="card-title">עלות חודשית לפי תקופות</p>
-  <div class="phase-legend"><span style="--c:#6366f1">הפקדה לקופה (נכנסת לקופה, לא החזר)</span><span style="--c:#e6b84a">תרומה לגמח</span><span style="--c:#1D9E75">פרעון גמח על חשבונך</span><span style="--c:#f97316">החזר הלוואות</span><span class="pf" style="--c:#3b82f6">הקופה משלמת (נטו)</span></div>
+  <div class="phase-legend"><span style="--c:#6366f1">הפקדה לקופה (נכנסת לקופה, לא החזר)</span><span style="--c:#e6b84a">תרומה לגמח</span><span style="--c:#1D9E75">פרעון גמח על חשבונך</span><span style="--c:#f97316">החזר הלוואות</span><span class="pf" style="--c:#3b82f6">הקופה משלמת (נטו)</span><span class="pt" style="--c:#ef4444">מס על המשיכה</span></div>
   <div style="overflow-x:auto">
     <table class="phase-table">
       <thead><tr>
         <th>תקופה</th><th>הפקדה לקופה</th><th>תרומה לגמח</th>
-        <th>פרעון גמח</th><th>משיכה מקופה</th><th>החזר הלוואות</th>
+        <th>פרעון גמח</th><th>משיכה מקופה</th><th>מס על המשיכה</th><th>החזר הלוואות</th>
         <th>סה"כ לתשלום</th><th>ילדים פעילים</th><th>אתה משלם | הקופה משלמת</th>
       </tr></thead>
       <tbody id="phaseBody"></tbody>
     </table>
   </div>
-  <div class="phase-note"><b>איך לקרוא:</b> החלק מימין לקו הלבן הוא מה שאתה משלם, מחולק לצבעים לפי היעד. החלק המפוספס הוא מה שהקופה מכסה (נטו, אחרי מס). אורך הסרגל כולו הוא ההוצאה החודשית הכוללת באותה תקופה, וכל הסרגלים נמדדים באותו קנה מידה. כשהקופה נגמרת, החלק המפוספס נעלם. פירוט הסכומים מופיע במעבר עכבר על הסרגל.</div>
+  <div class="phase-note"><b>איך לקרוא:</b> החלק מימין לקו הלבן הוא מה שאתה משלם, מחולק לצבעים לפי היעד. החלק הכחול המפוספס הוא מה שהקופה מכסה (נטו), והקטע האדום הקטן בקצה הוא כמה מהמשיכה הלך למס. אורך החלק של הקופה הוא המשיכה ברוטו. אורך הסרגל כולו הוא ההוצאה החודשית הכוללת באותה תקופה, וכל הסרגלים נמדדים באותו קנה מידה. כשהקופה נגמרת, החלק המפוספס נעלם. פירוט הסכומים מופיע במעבר עכבר על הסרגל.</div>
 </div>
 
 <div class="card">
@@ -2014,13 +2017,13 @@ function calc(){
   if(met)met.innerHTML='<div class="metric '+(balFirst>100000?'good':balFirst>0?'warn':'bad')+'"><div class="m-label">קופה בהלוואה הראשונה ('+firstLoanYear+')</div><div class="m-val">'+fmt(balFirst/1000)+'K ₪</div></div><div class="metric '+(minBal>30000?'good':minBal>0?'warn':'bad')+'"><div class="m-label">מינימום בשיא עומס</div><div class="m-val">'+fmt(minBal/1000)+'K ₪</div></div><div class="metric '+(finalBal>100000?'good':finalBal>0?'warn':'bad')+'"><div class="m-label">יתרה אחרי כל ההחזרים</div><div class="m-val">'+fmt(finalBal/1000)+'K ₪</div><div class="m-sub">נכס שנשאר לך</div></div><div class="metric warn"><div class="m-label">שיא עומס חודשי</div><div class="m-val">'+fmt(maxPocket)+' ₪</div><div class="m-sub">כולל החזרי הלוואות</div></div>'+(totalTaxPaid>0?'<div class="metric" style="border-top:3px solid #BA7517;background:#fff8ec;"><div class="m-label">🏛️ מס משוער על משיכות מהקופה</div><div class="m-val" style="color:#BA7517;">'+fmt(totalTaxPaid)+' ₪</div><div class="m-sub">16% מס אפקטיבי על רווחי הקופה (25% על הרווח הריאלי בניכוי אינפלציה)</div></div>':'');
 
   const tb=document.getElementById('phaseBody');
-  const maxAll=phases.slice(0,16).reduce((m,p)=>Math.max(m,p.dep+p.pocketR+(p.loanPay||0)+(p.donPay||0)+Math.round((p.fundW||0)*(1-taxRate))),0);
+  const maxAll=phases.slice(0,16).reduce((m,p)=>Math.max(m,p.dep+p.pocketR+(p.loanPay||0)+(p.donPay||0)+Math.round(p.fundW||0)),0);
   if(tb){tb.innerHTML='';phases.slice(0,16).forEach(p=>{const tp=p.dep+p.pocketR+(p.loanPay||0)+(p.donPay||0),pct=maxPocket>0?Math.round(tp/maxPocket*100):0,cls=pct>80?'red':pct>50?'orange':'green';
     const netF=Math.round((p.fundW||0)*(1-taxRate)),taxF=Math.round(p.fundW||0)-netF;
     const seg=(v,c)=>v>0&&maxAll>0?'<i style="width:'+(v/maxAll*100).toFixed(1)+'%;background:'+c+'"></i>':'';
     const tip='אתה משלם: '+fmt(tp)+' ₪'+(p.dep>0?'&#10;  הפקדה לקופה: '+fmt(p.dep)+' ₪':'')+((p.donPay||0)>0?'&#10;  תרומה לגמח: '+fmt(p.donPay)+' ₪':'')+(p.pocketR>0?'&#10;  פרעון גמח: '+fmt(p.pocketR)+' ₪':'')+((p.loanPay||0)>0?'&#10;  החזר הלוואות: '+fmt(p.loanPay)+' ₪':'')+(netF>0?'&#10;הקופה משלמת: '+fmt(netF)+' ₪ נטו&#10;  (משיכה ברוטו '+fmt(p.fundW)+' ₪, מס '+fmt(taxF)+' ₪)':'');
-    const bar='<div class="pbar" title="'+tip+'">'+seg(p.dep,'#6366f1')+seg(p.donPay||0,'#e6b84a')+seg(p.pocketR,'#1D9E75')+seg(p.loanPay||0,'#f97316')+(netF>0&&tp>0?'<b class="pgap"></b>':'')+(netF>0&&maxAll>0?'<i class="pfund" style="width:'+(netF/maxAll*100).toFixed(1)+'%"></i>':'')+'</div>';
-    tb.innerHTML+='<tr class="'+(p.exm?'exh':(p.live>0?'active-row':''))+'"><td>'+p.year+(p.endYear>p.year?'–'+p.endYear:'')+'</td><td>'+(p.dep>0?fmt(p.dep)+' ₪':'—')+'</td><td>'+((p.donPay||0)>0?fmt(p.donPay)+' ₪':'—')+'</td><td>'+(p.pocketR>0?fmt(p.pocketR)+' ₪':'—')+'</td><td>'+(p.fundW>0?fmt(p.fundW)+' ₪':'—')+'</td><td>'+((p.loanPay||0)>0?fmt(p.loanPay)+' ₪':'—')+'</td><td><span class="badge '+cls+'">'+fmt(tp)+' ₪</span></td><td>'+(p.live>0?p.live+' ילד'+(p.live>1?'ים':''):'—')+'</td><td>'+bar+'</td></tr>';});}
+    const bar='<div class="pbar" title="'+tip+'">'+seg(p.dep,'#6366f1')+seg(p.donPay||0,'#e6b84a')+seg(p.pocketR,'#1D9E75')+seg(p.loanPay||0,'#f97316')+(netF>0&&tp>0?'<b class="pgap"></b>':'')+(netF>0&&maxAll>0?'<i class="pfund" style="width:'+(netF/maxAll*100).toFixed(1)+'%"></i>':'')+(taxF>0&&maxAll>0?'<i class="ptax" style="width:'+(taxF/maxAll*100).toFixed(1)+'%"></i>':'')+'</div>';
+    tb.innerHTML+='<tr class="'+(p.exm?'exh':(p.live>0?'active-row':''))+'"><td>'+p.year+(p.endYear>p.year?'–'+p.endYear:'')+'</td><td>'+(p.dep>0?fmt(p.dep)+' ₪':'—')+'</td><td>'+((p.donPay||0)>0?fmt(p.donPay)+' ₪':'—')+'</td><td>'+(p.pocketR>0?fmt(p.pocketR)+' ₪':'—')+'</td><td>'+(p.fundW>0?fmt(p.fundW)+' ₪':'—')+'</td><td>'+(taxF>0?'<span style="color:#dc2626">'+fmt(taxF)+' ₪</span>':'—')+'</td><td>'+((p.loanPay||0)>0?fmt(p.loanPay)+' ₪':'—')+'</td><td><span class="badge '+cls+'">'+fmt(tp)+' ₪</span></td><td>'+(p.live>0?p.live+' ילד'+(p.live>1?'ים':''):'—')+'</td><td>'+bar+'</td></tr>';});}
 
   const totalGrants=children.reduce((s,c)=>s+c.grant,0),
         totalExtraCost=extraLoans.reduce((s,l)=>s+l.total,0),
