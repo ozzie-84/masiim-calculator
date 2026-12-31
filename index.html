@@ -1536,9 +1536,9 @@ function showCalc(){
 function applyModesUI(){applyWhenUI();applyPayUI();syncSettingsUI();}
 // ===== מחשבון בשלבים (הצגה והסתרה בלבד; החישוב לא משתנה) =====
 const WIZ_NAMES=['הילדים והגמח','הקופה וההשקעה','הלוואות','התוצאות והדוח'];
-let wizStep=0,wizDone=new Set();
+let wizStep=0,wizDone=new Set(),savedWizDone=null;
 function wizInit(loaded){
-  wizStep=0;wizDone=new Set();wizRender();
+  wizStep=0;wizDone=new Set(loaded&&savedWizDone?savedWizDone:[]);wizRender();
   const h=document.getElementById('wizHint');
   if(h)h.textContent=loaded?'הנתונים ששמרתם נטענו. לחצו על שלב כדי לפתוח אותו ולערוך.':'לחצו על שלב כדי לפתוח אותו ולהזין את הנתונים שלכם. הנתונים שמוצגים כאן הם דוגמה.';
 }
@@ -1579,7 +1579,7 @@ function svFromNum(sliderId,valId){
   calc();
 }
 function toggleStep(i){if(wizStep===i){wizStep=0;wizRender();}else goStep(i);}
-function nextStep(i){wizDone.add(i);goStep(Math.min(i+1,4));}
+function nextStep(i){wizDone.add(i);saveToStorage();goStep(Math.min(i+1,4));}
 function updateStepSummaries(){
   const set=(i,t)=>{const e=document.getElementById('stepSum'+i);if(e)e.textContent=t;};
   const v=id=>{const e=document.getElementById(id);return e?e.value:'';};
@@ -2564,6 +2564,7 @@ function saveToStorage() {
       taxRate:    document.getElementById('taxRate')?.value||'16',
       taxEnabled: document.getElementById('taxEnabled')?.checked!==false,
       yieldMode, whenMode, payMode,
+      wizDone: [...wizDone],
       fixedPay: document.getElementById('fixedPay')?.value||'0',
       v: 2,
       startYear:  document.getElementById('startYear')?.value||'2026',
@@ -2606,6 +2607,7 @@ function loadFromStorage() {
     if (!raw) return false;
     const data = JSON.parse(raw);
     if (!data || !data.children || !data.children.length) return false;
+    savedWizDone = Array.isArray(data.wizDone) ? data.wizDone.filter(n=>Number.isInteger(n)&&n>=1&&n<=3) : null;
 
     // שיטות חישוב (נתונים ישנים בלי השדות האלה מקבלים את ברירות המחדל החדשות)
     yieldMode = data.yieldMode==='nom'?'nom':'eff';
