@@ -1453,7 +1453,9 @@ function gmParseReport(t){
     // תחילת תרומה: התאריך המוקדם ביותר בקטע של הילד, מלבד תאריך הייעוד
     let best=null;
     (seg.replace(dt[0],'').match(/\d{1,2}\/\d{1,2}\/\d{4}/g)||[]).forEach(x=>{const q=x.split('/'),y=+q[2],mo=+q[1];if(mo<1||mo>12||y<1990||y>2100)return;const key=y*12+mo;if(!best||key<best.key)best={key,str:y+'-'+String(mo).padStart(2,'0')};});
-    kids.push({name,year:+dt[3],month:+dt[2],units,commit,paid,start:best?best.str:'',tracks:[...tracks]});
+    const stTotal=(seg.match(/מומש/g)||[]).length, stUn=(seg.match(/לא\s*מומש/g)||[]).length;
+    const unr=stTotal?Math.min(units,stUn):units;
+    kids.push({name,year:+dt[3],month:+dt[2],units,unr,commit,paid,start:best?best.str:'',tracks:[...tracks]});
   });
   return kids;
 }
@@ -1461,12 +1463,15 @@ function gmShowPreview(){
   const sY=startYearVal();
   const rows=gmParsed.map((k,i)=>{
     const known=k.tracks.length&&k.tracks.every(x=>x==='קלאסי');
+    const u=k.unr>0?k.unr:k.units;
     const trChip=k.tracks.length?k.tracks.map(x=>'<span class="gm-chip'+(x==='קלאסי'?' ok':'')+'">'+x+(x==='קלאסי'?'':' (תנאים לא ידועים)')+'</span>').join(' '):'<span class="gm-chip">לא זוהה</span>';
-    const rem=Math.max(0,k.commit-k.paid);
-    return '<tr><td><input type="checkbox" id="gmK'+i+'" checked></td><td>'+k.name.replace(/</g,'&lt;')+'</td><td>'+String(k.month).padStart(2,'0')+'/'+k.year+'</td><td>'+(k.start?k.start.slice(5)+'/'+k.start.slice(0,4):'לא זוהה')+'</td><td>'+k.units+'</td><td>'+trChip+'</td><td>'+fmt(k.units*GM_UNIT)+' ₪ <span class="gm-chip">הנחה</span></td><td>'+fmt(rem)+' ₪</td></tr>';
+    const rem=Math.max(0,k.commit-k.paid)*u/k.units;
+    const unrCell=k.unr===0?'<span class="gm-chip">מומש – לא יובא</span>':(k.unr<k.units?k.unr+' <span class="gm-chip">'+(k.units-k.unr)+' מומשו</span>':String(k.unr));
+    return '<tr><td><input type="checkbox" id="gmK'+i+'"'+(k.unr>0?' checked':'')+'></td><td>'+k.name.replace(/</g,'&lt;')+'</td><td>'+String(k.month).padStart(2,'0')+'/'+k.year+'</td><td>'+(k.start?k.start.slice(5)+'/'+k.start.slice(0,4):'לא זוהה')+'</td><td>'+unrCell+'</td><td>'+trChip+'</td><td>'+(k.unr>0?fmt(u*GM_UNIT)+' ₪':'—')+'</td><td>'+(k.unr>0?fmt(rem)+' ₪':'—')+'</td></tr>';
   }).join('');
   const pv=document.getElementById('gmPreview');
-  pv.innerHTML='<div class="gm-sub" style="margin:0"><b>מה זיהינו בדוח:</b></div><div style="overflow-x:auto"><table class="gm-tbl"><tr><th></th><th>ילד</th><th>תאריך ייעוד</th><th>תחילת תרומה</th><th>יחידות</th><th>מסלול</th><th>הלוואה משוערת</th><th>תרומה שנותרה</th></tr>'+rows+'</table></div>'+
+  pv.innerHTML='<div class="gm-sub" style="margin:0"><b>מה זיהינו בדוח:</b></div><div style="overflow-x:auto"><table class="gm-tbl"><tr><th></th><th>ילד</th><th>תאריך ייעוד</th><th>תחילת תרומה</th><th>יחידות שלא מומשו</th><th>מסלול</th><th>הלוואה משוערת</th><th>תרומה שנותרה</th></tr>'+rows+'</table></div>'+
+    (gmParsed.some(k=>k.unr<k.units)?'<div class="gm-note">יחידות שמומשו כבר נלקחו כהלוואה, ולכן לא נכללות בסימולציה. ילד שכל יחידותיו מומשו לא מסומן לייבוא.</div>':'')+
     '<div class="gm-radios"><label><input type="radio" name="gmMode" value="replace" checked> החלף את הילדים הקיימים</label><label><input type="radio" name="gmMode" value="add"> הוסף לילדים הקיימים</label></div>'+
     '<div class="gm-note">ההלוואה מחושבת לפי הנחה שכל יחידה היא הלוואה של 40,000 ₪ (4,800 ₪ ליחידה הם 120 תרומות של 40 ₪). בדקו אותה מול הגמח. הדוח לא כולל מספר תשלומי החזר ומענק, ולכן הוזנו 100 תשלומים ומענק של 6% (מסלול קלאסי). אפשר לערוך הכול אחרי ההוספה, או לבחור תוכנית לפי גיל. בדוח עצמו כתוב שייתכנו טעויות ושהקובע הם ספרי הגמח.</div>'+
     '<div class="gm-actions"><button class="gm-primary" onclick="gmImportApply()">הוסף לטבלה</button><button class="gm-secondary" onclick="closeGm()">ביטול</button></div>';
@@ -1482,8 +1487,9 @@ function gmImportApply(){
   if(chosen.some(k=>k.month!==1)&&whenMode==='y')setWhenMode('m');
   if(replace){document.getElementById('childrenRows').innerHTML='';childCount=0;}
   chosen.forEach(k=>{
-    const loan=k.units*GM_UNIT,lm=Math.max(1,(k.year-sY)*12+k.month),rem=Math.max(0,k.commit-k.paid);
-    addChild(k.name,loan,whenMode==='m'?lm:k.year,100,Math.round(loan*0.06),k.units*40,k.paid,k.commit,k.start);
+    const u=k.unr>0?k.unr:k.units,f=u/k.units;
+    const loan=u*GM_UNIT,lm=Math.max(1,(k.year-sY)*12+k.month);
+    addChild(k.name,loan,whenMode==='m'?lm:k.year,100,Math.round(loan*0.06),u*40,Math.round(k.paid*f),Math.round(k.commit*f),k.start);
   });
   closeGm();calc();
 }
