@@ -1138,6 +1138,8 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
     <input type="range" id="fundDraw" min="200" max="3000" step="1" value="1000" oninput="svFromSlider('fundDraw','fundDrawVal',100)">
     <div id="fundDrawNote" style="font-size:12px;color:#BA7517;margin-top:5px;background:#fff8ec;border-radius:6px;padding:5px 10px;display:inline-block;"></div>
     <div class="slider-hint" id="fundDrawHint">זהו סכום נטו שמגיע לפרעון · הקופה תמשוך יותר בגלל מס</div>
+    <button type="button" class="btn-auto" onclick="autoFundDraw()">⚡ חשב לי אוטומטית את המשיכה הגבוהה ביותר שהקופה מכסה</button>
+    <div id="autoDrawMsg" style="font-size:12.5px;color:#0F6E56;margin-top:6px;line-height:1.7;display:none;" role="status"></div>
   </div>
   <div class="slider-field" id="optFixed" style="display:none;">
     <div class="pay-explain">ℹ️ התשלום הקבוע הוא כל מה שאתה משלם בכל חודש אחרי החתונה הראשונה: תרומה לגמח, החזר הלוואות (בנק, בוסט) והחלק שלך בהחזר הילדים. כשתרומה או הלוואה נגמרות, אותו סכום ממשיך ללכת להחזר הילדים, והקופה צריכה לממן פחות.</div>
@@ -1551,7 +1553,7 @@ function svFromSlider(sliderId,valId,snap){
   const s=document.getElementById(sliderId);
   s.value=Math.round(+s.value/snap)*snap;
   const e=document.getElementById(valId);if(e)e.value=s.value;
-  if(sliderId==='fundDraw')updateFundDrawNote();
+  if(sliderId==='fundDraw'){updateFundDrawNote();const am=document.getElementById('autoDrawMsg');if(am)am.style.display='none';}
   calc();
 }
 function svFromNum(sliderId,valId){
@@ -1560,7 +1562,7 @@ function svFromNum(sliderId,valId){
   if(v>+s.max)s.max=v;
   if(v<+s.min)s.min=v;
   s.value=v;
-  if(sliderId==='fundDraw')updateFundDrawNote();
+  if(sliderId==='fundDraw'){updateFundDrawNote();const am=document.getElementById('autoDrawMsg');if(am)am.style.display='none';}
   calc();
 }
 function toggleStep(i){if(wizStep===i){wizStep=0;wizRender();}else goStep(i);}
@@ -1908,6 +1910,28 @@ function buildEngineParams(){
 }
 
 // התשלום הקבוע הנמוך ביותר (בקפיצות של 10 ₪) שבו הקופה מכסה את כל ההחזרים עד הסוף
+function autoFundDraw(){
+  const P=buildEngineParams();
+  if(!P.children.length)return;
+  P.fixed=false;P.fixedPay=0;
+  const msg=document.getElementById('autoDrawMsg'),show=t=>{if(msg){msg.textContent=t;msg.style.display=t?'block':'none';}};
+  const cap=Math.max(...P.children.map(c=>c.mr));
+  let best;
+  P.fundDraw=cap;
+  if(runEngine(P).exhaust===null)best=cap;
+  else{
+    P.fundDraw=0;
+    if(runEngine(P).exhaust!==null){show('גם בלי משיכה מהקופה היא לא מכסה את ההחזרים. כדאי להגדיל את ההפקדה או לבדוק את ההלוואות.');return;}
+    let lo=0,hi=cap;
+    for(let i=0;i<40;i++){const mid=(lo+hi)/2;P.fundDraw=mid;if(runEngine(P).exhaust===null)lo=mid;else hi=mid;}
+    best=Math.floor(lo/10)*10;
+  }
+  const fd=document.getElementById('fundDraw');
+  if(fd){if(best>+fd.max)fd.max=best;if(best<+fd.min)fd.min=best;fd.value=best;}
+  svSet('fundDrawVal',best);updateFundDrawNote();
+  show('המחשבון קבע משיכה של '+fmt(best)+' ₪ לחודש לכל ילד. זה הסכום הגבוה ביותר שהקופה מכסה עד הסוף.');
+  calc();
+}
 function autoFixedPay(){
   const P=buildEngineParams();
   if(!P.children.length)return;
