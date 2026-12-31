@@ -224,6 +224,15 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 .prog-btn, .btn-import { font-family: inherit; font-size: 12.5px; font-weight: 600; color: #4f46e5; background: #f0f0ff; border: 1px solid #c9c9f5; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
 .prog-btn:hover, .btn-import:hover { background: #e4e4ff; }
 .btn-import { white-space: nowrap; padding: 10px 16px; font-size: 13px; border-radius: 10px; }
+.stale-note { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:0 0 14px; padding:12px 14px; background:#fff8e6; border:1px solid #f3dca0; border-radius:12px; font-size:13px; line-height:1.7; color:#6b5200; }
+.stale-note[hidden] { display:none; }
+.stale-note b { flex-basis:100%; color:#8a6500; }
+.stale-note .stale-btns { display:flex; gap:8px; flex-wrap:wrap; }
+.stale-note button { font-family:inherit; font-size:13px; font-weight:600; border-radius:8px; padding:7px 14px; cursor:pointer; }
+.stale-upd { background:#e6b84a; border:1px solid #d9a92f; color:#3b2c00; }
+.stale-upd:hover { background:#dfae38; }
+.stale-keep { background:#fff; border:1px solid #d9c27a; color:#6b5200; }
+.stale-keep:hover { background:#fff3cc; }
 .how-link { font-family:inherit; font-size:13px; font-weight:600; color:#4f46e5; background:none; border:none; padding:0; cursor:pointer; text-decoration:underline; }
 .how-link:hover { color:#3730a3; }
 .how-box { flex-basis:100%; border-top:1px solid #dcdcf7; padding-top:8px; }
@@ -414,7 +423,7 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
 
 @media print {
   #page-landing { display:none!important; }
-  .gm-overlay,.child-prog,.import-top,.btn-import,.calc-header-actions,.btn-add,.btn-remove,.slider-card input[type=range],.btn-settings,.btn-auto,.whenbar { display:none!important; }
+  .gm-overlay,.child-prog,.import-top,.stale-note,.btn-import,.calc-header-actions,.btn-add,.btn-remove,.slider-card input[type=range],.btn-settings,.btn-auto,.whenbar { display:none!important; }
   .wiz-top,.step-h,.step-nav { display:none!important; }
   .step-body { display:block!important; padding-top:0!important; }
   .card,.slider-card,.base-card { box-shadow:none; break-inside:avoid; border:1px solid #ddd; margin-bottom:10px; padding:12px 16px; }
@@ -833,6 +842,9 @@ input[type=range] { width: 100%; accent-color: #1D9E75; height: 6px; cursor: poi
   html[data-theme="dark"] .pbar .pgap { background: #1a2133; }
   html[data-theme="dark"] .phase-note { color: #9aa6c0; }
   html[data-theme="dark"] .how-link { color:#a5b4fc; }
+  html[data-theme="dark"] .stale-note { background:rgba(230,184,74,0.12); border-color:rgba(230,184,74,0.35); color:#e6cf8f; }
+  html[data-theme="dark"] .stale-note b { color:#e6b84a; }
+  html[data-theme="dark"] .stale-keep { background:transparent; border-color:rgba(230,184,74,0.4); color:#e6cf8f; }
   html[data-theme="dark"] .how-box { border-top-color:#2d3650; }
   html[data-theme="dark"] .import-top { background:#1e2639; border-color:#2d3650; color:#9aa6c0; }
   html[data-theme="dark"] .pbar i.ptax { background:repeating-linear-gradient(45deg,#ef4444 0 4px,#7f1d1d 4px 8px); }
@@ -1061,6 +1073,11 @@ try { if (localStorage.getItem('masiim_theme') === 'dark') document.documentElem
 <div class="wiz-top">
   <div class="stepper" id="stepper"></div>
   <div id="wizHint" style="font-size:13px;color:#666;margin:0 0 12px;line-height:1.7;"></div>
+</div>
+<div class="stale-note" id="staleNote" role="status" hidden>
+  <b id="staleTitle"></b>
+  <span id="staleBody"></span>
+  <span class="stale-btns" id="staleBtns"><button type="button" class="stale-upd" id="staleUpd" onclick="staleUpdate()"></button><button type="button" class="stale-keep" onclick="staleDismiss()">השאר כמו שזה</button></span>
 </div>
 
 <section class="step" id="step1" data-step="1">
@@ -1372,6 +1389,28 @@ let gmChild=null,gmTrack='C',gmParsed=[];
 function closeGm(){document.querySelectorAll('.gm-overlay').forEach(o=>o.classList.remove('open'));}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGm();});
 
+const STALE_KEY='masiim_stale_ok';
+function staleCheck(loaded){
+  const n=document.getElementById('staleNote');if(!n)return;
+  const cur=new Date().getFullYear(),sy=startYearVal();
+  let ok=0;try{ok=+localStorage.getItem(STALE_KEY)||0;}catch(e){}
+  if(!loaded||sy>=cur||ok>=cur){n.setAttribute('hidden','');return;}
+  document.getElementById('staleTitle').textContent='הנתונים שלך נשמרו משנת '+sy;
+  document.getElementById('staleBody').textContent='החישוב מתחיל משנת '+sy+'. אם התוכנית שלך כבר התקדמה, כדאי לעדכן את שנת ההתחלה, את סכום הקופה היום ואת הסכומים ששולמו עד היום. אפשר גם להשאיר הכול כמו שהוא.';
+  const u=document.getElementById('staleUpd');u.textContent='עדכן שנת התחלה ל-'+cur;u.hidden=false;
+  document.getElementById('staleBtns').querySelector('.stale-keep').textContent='השאר כמו שזה';
+  n.removeAttribute('hidden');
+}
+function staleDismiss(){try{localStorage.setItem(STALE_KEY,String(new Date().getFullYear()));}catch(e){}document.getElementById('staleNote').setAttribute('hidden','');}
+function staleUpdate(){
+  const cur=new Date().getFullYear(),el=document.getElementById('startYear');if(el)el.value=cur;
+  try{localStorage.setItem(STALE_KEY,String(cur));}catch(e){}
+  calc();
+  document.getElementById('staleTitle').textContent='שנת ההתחלה עודכנה ל-'+cur;
+  document.getElementById('staleBody').textContent='אל תשכחו לעדכן גם את סכום הפתיחה בשלב "הקופה וההשקעה".';
+  document.getElementById('staleUpd').hidden=true;
+  document.getElementById('staleBtns').querySelector('.stale-keep').textContent='הבנתי';
+}
 function toggleHow(){const b=document.getElementById('howBox'),t=document.getElementById('howBtn');const open=b.hasAttribute('hidden');if(open)b.removeAttribute('hidden');else b.setAttribute('hidden','');t.setAttribute('aria-expanded',open?'true':'false');}
 function openProgramDialog(id){
   gmChild=id;
@@ -1531,9 +1570,11 @@ function gmImportApply(){
 
 function loadSampleData(){
   const o=document.getElementById('opening');if(o)o.value=30000;
-  addChild('יוסף',  160000, 2032, 100,  9600, 160, 8700, 19200, '2021-05');
-  addChild('מרים',  200000, 2035, 100, 12000, 200, 5000, 24000, '2023-08');
-  addChild('דוד',   200000, 2038, 100, 12000, 200, 2000, 24000, '2025-01');
+  const y=new Date().getFullYear(),sy=document.getElementById('startYear');if(sy)sy.value=y;
+  const w=(whenMode==='m')?(n=>n*12+1):(n=>y+n);
+  addChild('יוסף',  160000, w(6),  100,  9600, 160, 8700, 19200, (y-5)+'-05');
+  addChild('מרים',  200000, w(9),  100, 12000, 200, 5000, 24000, (y-3)+'-08');
+  addChild('דוד',   200000, w(12), 100, 12000, 200, 2000, 24000, (y-1)+'-01');
   addExtraLoan('הלוואה מהבנק',50000,4,84,0);
   payMode='fixed';
   const fp=document.getElementById('fixedPay');if(fp)fp.value=1600;
@@ -1549,6 +1590,7 @@ function showCalc(){
       loadSampleData();
     }
     wizInit(loaded);
+    staleCheck(loaded);
     applyModesUI();
     calc();
   }
@@ -1677,7 +1719,7 @@ function showLanding(){
 
 function addChild(name,loan,year,payments,grant,donM,donP,donT,donS){
   if(childCount>=8){alert('מקסימום 8 ילדים');return;}
-  name=name||''; loan=loan||200000; year=year||(whenMode==='m'?(2031-startYearVal())*12+1:2031); payments=payments||100; grant=grant||0; donM=donM||0; donP=donP||0; donT=donT||0; donS=donS||'';
+  name=name||''; loan=loan||200000; year=year||(whenMode==='m'?5*12+1:startYearVal()+5); payments=payments||100; grant=grant||0; donM=donM||0; donP=donP||0; donT=donT||0; donS=donS||'';
   const id=childCount++;
   const div=document.createElement('div');
   div.className='child-row'; div.id='crow_'+id;
